@@ -18,14 +18,12 @@ export default function OpenGraphImage() {
         <div style={{ width: 28, height: "100%", background: "#FFB800" }} />
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "72px 80px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-            <svg width="120" height="120" viewBox="0 0 100 100">
-              <rect width="100" height="100" rx="24" fill="#FFB800" />
-              <path d="M22 41 A30 30 0 0 1 74 28" fill="none" stroke="#0A0A0A" strokeWidth="7" />
-              <path d="M78 59 A30 30 0 0 1 26 72" fill="none" stroke="#0A0A0A" strokeWidth="7" />
-              <path d="M14 41 H30" stroke="#0A0A0A" strokeWidth="7" />
-              <path d="M70 59 H86" stroke="#0A0A0A" strokeWidth="7" />
+            <svg width="120" height="120" viewBox="0 0 360 360">
+              <rect width="360" height="360" rx="86" fill="#FFB800" />
+              <path d="M25 180 A155 155 0 0 1 325.3 126 H292.7 A125 125 0 0 0 55.9 165 H90 V195 H25 Z" fill="#0A0A0A" />
+              <path d="M335 180 A155 155 0 0 1 34.7 234 H67.3 A125 125 0 0 0 304.1 195 H270 V165 H335 Z" fill="#0A0A0A" />
               <path
-                d="M38 30 H54 C62 30 66 34 66 40 C66 44 64 47 60.5 48.5 C65 50 68 53.5 68 58.5 C68 65.5 63 70 54.5 70 H38 Z M47 37.5 V46 H53 C56 46 57.5 44.5 57.5 41.8 C57.5 39 56 37.5 53 37.5 Z M47 52.5 V62.5 H54 C57.5 62.5 59 60.8 59 57.6 C59 54.3 57.5 52.5 54 52.5 Z"
+                d="M115 102.5 H202 C229 102.5 243 120 243 145 C243 158 240 167 237 173 C247 183 254 196 254 212 C254 239 238 257.5 210 257.5 H115 V164 H198 C207 164 212 158 212 149.5 C212 141 207 135 198 135 H115 Z M147 196 H208 C217 196 222 202 222 210.75 C222 219.5 217 225.5 208 225.5 H147 Z"
                 fill="#0A0A0A"
                 fillRule="evenodd"
               />
