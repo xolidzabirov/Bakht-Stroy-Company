@@ -25,8 +25,12 @@ export async function ProductCard({ product, action, favorite, priority = false 
   // Only what the slider needs travels with the page.
   const images = (product.images ?? []).map(({ id, thumb, card }) => ({ id, thumb, card }));
 
-  // Photos live on another server: the connection opens before the first of them is needed.
-  if (image) preconnect(new URL(image.card).origin);
+  // Photos may live on another server: preconnect only when the URL has an explicit origin.
+  if (image?.card && /^https?:\/\//i.test(image.card)) {
+    try {
+      preconnect(new URL(image.card).origin);
+    } catch {}
+  }
 
   return (
     <article className="lazy-render group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface card-hover">

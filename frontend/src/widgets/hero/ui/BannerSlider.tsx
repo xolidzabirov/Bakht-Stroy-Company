@@ -36,7 +36,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
     setMouseSide(at < SIDE ? "left" : at > 1 - SIDE ? "right" : "center");
   };
 
-  const handlePointerLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerLeave = () => {
     setMouseSide(null);
     handlers.onMouseLeave();
   };

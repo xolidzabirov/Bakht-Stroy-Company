@@ -10,7 +10,6 @@ return [
         'refresh_parallel_seconds' => 60,
     ],
 
-
     /*
     | Tajik somoni. All money in the API and the database is in dirams (1 somoni = 100 dirams):
     | 6550 means 65,50 сом.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/entities/cart/api/useCart";
 import { useFavoriteIds } from "@/entities/favorite/api/useFavorites";
@@ -44,6 +44,29 @@ export function FavoritesAction() {
 }
 
 const CART_SEEN_KEY = "bakht_cart_seen_count";
+const CART_SEEN_EVENT = "bakht:cart-seen";
+
+function subscribeCartSeen(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(CART_SEEN_EVENT, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(CART_SEEN_EVENT, onStoreChange);
+  };
+}
+
+function getCartSeenSnapshot(): number | null {
+  try {
+    return Number(localStorage.getItem(CART_SEEN_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getCartSeenServerSnapshot(): number | null {
+  return null;
+}
 
 /** Cart with the number of new unseen items (clears when the user visits the cart page). */
 export function CartAction() {
@@ -54,31 +77,22 @@ export function CartAction() {
 
   const totalCount = cart?.items_count ?? 0;
   const isCartPage = pathname === routes.cart || pathname.endsWith("/cart");
-  const [mounted, setMounted] = useState(false);
+  const seenCount = useSyncExternalStore(subscribeCartSeen, getCartSeenSnapshot, getCartSeenServerSnapshot);
 
-  const [seenCount, setSeenCount] = useState<number>(0);
-
+  // When visiting the cart page, mark all current cart items as seen in external storage.
   useEffect(() => {
-    setMounted(true);
-    try {
-      setSeenCount(Number(localStorage.getItem(CART_SEEN_KEY)) || 0);
-    } catch {}
-  }, []);
-
-  // When visiting the cart page, mark all current cart items as seen.
-  useEffect(() => {
-    if (isCartPage && mounted) {
-      setSeenCount(totalCount);
+    if (isCartPage && seenCount !== null) {
       try {
         localStorage.setItem(CART_SEEN_KEY, String(totalCount));
+        window.dispatchEvent(new Event(CART_SEEN_EVENT));
       } catch {}
     }
-  }, [isCartPage, totalCount, mounted]);
+  }, [isCartPage, totalCount, seenCount]);
 
   if (isStaff) return null;
 
-  // Show only new items added since last visit to /cart; 0 on the cart page itself or before mount.
-  const unseenCount = isCartPage || !mounted ? 0 : Math.max(0, totalCount - seenCount);
+  // Show only new items added since last visit to /cart; 0 on the cart page itself or before client snapshot.
+  const unseenCount = isCartPage || seenCount === null ? 0 : Math.max(0, totalCount - seenCount);
 
   return <Action href={routes.cart} label={t.header.cart} count={unseenCount} icon={<ShoppingCart className="size-[22px]" />} />;
 }

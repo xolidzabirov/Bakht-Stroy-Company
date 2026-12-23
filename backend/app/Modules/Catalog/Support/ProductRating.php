@@ -26,7 +26,7 @@ final class ProductRating
     }
 
     /**
-     * @return array{average: float|null, count: int, stars: array<string, int>}
+     * @return array{average: float|null, count: int, stars: array<int, int>}
      */
     public static function summary(int $productId): array
     {

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Modules\Account\Actions;
 
-use App\Modules\Auth\Exceptions\EmailNotDeliveredException;
-use Illuminate\Support\Facades\Log;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use App\Modules\Account\Notifications\EmailChangeCodeNotification;
 use App\Modules\Auth\Exceptions\CodeRecentlySentException;
+use App\Modules\Auth\Exceptions\EmailNotDeliveredException;
 use App\Modules\Auth\Exceptions\InvalidVerificationCodeException;
 use App\Modules\Auth\Support\VerificationCodes;
 use App\Modules\User\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Email change: a code goes to the NEW address, the change needs the code and the password.

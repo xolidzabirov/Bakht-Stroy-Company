@@ -22,6 +22,7 @@ final class SessionResource extends JsonResource
     public function toArray(Request $request): array
     {
         $current = $request->user()?->currentAccessToken();
+        $refreshExpiresAt = $this->getAttribute('refresh_expires_at');
 
         return [
             'id' => $this->id,
@@ -32,7 +33,7 @@ final class SessionResource extends JsonResource
             'last_used_at' => $this->last_used_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             /** Когда устройство попросит войти снова: токен сам обновляется до этого времени. */
-            'expires_at' => ($this->refresh_expires_at ? Carbon::parse($this->refresh_expires_at) : $this->expires_at)?->toIso8601String(),
+            'expires_at' => ($refreshExpiresAt ? Carbon::parse($refreshExpiresAt) : $this->expires_at)?->toIso8601String(),
         ];
     }
 }

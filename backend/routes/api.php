@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', fn () => response()->json([
-    'name' => config('app.name') . ' API',
+    'name' => config('app.name').' API',
     'version' => 'v1',
     'status' => 'operational',
     'docs' => url('/api/documentation'),

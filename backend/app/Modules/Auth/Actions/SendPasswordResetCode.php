@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Actions;
 
 use App\Modules\Auth\Exceptions\EmailNotDeliveredException;
-use Illuminate\Support\Facades\Log;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use App\Modules\Auth\Notifications\PasswordResetCodeNotification;
 use App\Modules\Auth\Support\VerificationCodes;
 use App\Modules\User\Models\User;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Sends a 6-digit reset code to the user's email (and by SMS when a phone is set).

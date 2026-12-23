@@ -4,6 +4,7 @@ use App\Modules\Cart\Models\CartItem;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Content\Models\Banner;
 use App\Modules\News\Models\News;
+use App\Modules\Order\Actions\ChangeOrderStatus;
 use App\Modules\Order\Enums\OrderStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\User\Models\User;
@@ -82,7 +83,7 @@ it('shows the new stock right after an order and after its cancellation', functi
     $this->flushHeaders();
     $this->getJson("/api/v1/products/{$product->slug}")->assertJsonPath('data.stock', 6);
 
-    app(App\Modules\Order\Actions\ChangeOrderStatus::class)->handle(Order::query()->where('number', $number)->firstOrFail(), OrderStatus::Cancelled);
+    app(ChangeOrderStatus::class)->handle(Order::query()->where('number', $number)->firstOrFail(), OrderStatus::Cancelled);
 
     $this->getJson("/api/v1/products/{$product->slug}")->assertJsonPath('data.stock', 10);
 });
