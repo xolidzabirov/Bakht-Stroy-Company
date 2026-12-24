@@ -46,9 +46,9 @@ class ContentSeeder extends Seeder
                 .'После перевода отправьте чек менеджеру в WhatsApp или Telegram — он проверит поступление и отправит заказ.',
         ]);
 
-        // Generated demo banners: not in production.
-        if (app()->isProduction()) {
-            $this->command?->info('ContentSeeder: store contacts, delivery and payment (demo banners skipped in production).');
+        // Generated demo banners: skipped unless explicitly enabled via SEED_DEMO=true outside production.
+        if (! config('shop.seed_demo') || app()->isProduction()) {
+            $this->command?->info('ContentSeeder: store contacts, delivery and payment (demo banners skipped).');
 
             return;
         }

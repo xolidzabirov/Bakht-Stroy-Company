@@ -14,17 +14,22 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     * Everything except the admin is demo data and is skipped in production.
+     * By default only the admin account and store settings are seeded; demo data requires SEED_DEMO=true.
      */
     public function run(): void
     {
         $this->call([
             AdminSeeder::class,
-            DemoUsersSeeder::class,
-            CatalogSeeder::class,
             ContentSeeder::class,
-            NewsSeeder::class,
-            DemoOrdersSeeder::class,
         ]);
+
+        if (config('shop.seed_demo') && ! app()->isProduction()) {
+            $this->call([
+                DemoUsersSeeder::class,
+                CatalogSeeder::class,
+                NewsSeeder::class,
+                DemoOrdersSeeder::class,
+            ]);
+        }
     }
 }

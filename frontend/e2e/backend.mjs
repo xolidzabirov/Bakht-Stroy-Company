@@ -43,6 +43,7 @@ const env = {
   TELEGRAM_GATEWAY_TOKEN: "",
   MEDIA_DISK: "local",
   FILESYSTEM_DISK: "local",
+  SEED_DEMO: "true",
   ADMIN_EMAIL: E2E_ADMIN.email,
   ADMIN_PASSWORD: E2E_ADMIN.password,
   ADMIN_PHONE: "",

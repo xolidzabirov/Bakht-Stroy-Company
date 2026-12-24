@@ -85,4 +85,9 @@ return [
     */
     'email_dns_check' => (bool) env('EMAIL_DNS_CHECK', true),
 
+    /*
+    | Seed demo users, catalog, banners, news, and orders only when explicitly enabled (e.g. E2E).
+    */
+    'seed_demo' => (bool) env('SEED_DEMO', false),
+
 ];
