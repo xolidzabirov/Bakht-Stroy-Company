@@ -43,7 +43,8 @@ function connect(EchoClient: typeof Echo, Pusher: typeof import("pusher-js").def
     wsPort: env.reverb.port,
     wssPort: env.reverb.port,
     forceTLS: secure,
-    enabledTransports: secure ? ["wss"] : ["ws"],
+    // pusher-js routes TLS connections through the "ws" transport strategy when forceTLS is true.
+    enabledTransports: secure ? ["ws", "wss"] : ["ws"],
     Pusher,
     authorizer: (channel: { name: string }) => ({
       authorize: (socketId: string, callback: (error: Error | null, data: { auth: string } | null) => void) => {
