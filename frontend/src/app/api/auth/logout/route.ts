@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { callBackend, clearSession, isRenewalDue, renewSession } from "@/shared/api/bff";
+import { callBackend, clearSession, isRenewalDue, publicUrl, renewSession } from "@/shared/api/bff";
 import { AUTH_COOKIE, safeNext } from "@/shared/config/auth";
 
 /**
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
  * (otherwise proxy.ts would keep sending the "signed-in" visitor away from /login).
  */
 export function GET(request: NextRequest) {
-  const login = new URL("/login", request.url);
+  const login = publicUrl("/login", request);
   const next = safeNext(request.nextUrl.searchParams.get("next"), "");
 
   if (next) login.searchParams.set("next", next);

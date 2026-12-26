@@ -21,6 +21,8 @@ RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-int
 # ---------- background processes: queue, WebSocket (Reverb), scheduler ----------
 FROM app AS worker
 ENV AUTORUN_ENABLED=false
+# Override nginx :8080 healthcheck from base image: workers run php artisan without nginx.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD grep -q artisan /proc/1/cmdline || exit 1
 CMD ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
 
 # ---------- HTTP: nginx + PHP-FPM ----------

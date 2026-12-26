@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { callBackend, googleRedirectUri } from "@/shared/api/bff";
+import { callBackend, googleRedirectUri, publicUrl } from "@/shared/api/bff";
 import { GOOGLE_STATE_COOKIE, safeNext } from "@/shared/config/auth";
 
 /**
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     .then(async (upstream) => (upstream.ok ? ((await upstream.json()) as { data: { url: string } }).data.url : null))
     .catch(() => null);
 
-  if (!url) return NextResponse.redirect(new URL(failed, request.url));
+  if (!url) return NextResponse.redirect(publicUrl(failed, request));
 
   const response = NextResponse.redirect(url);
 

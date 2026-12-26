@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { applyRenewal, canRenew, isRenewalDue, type Renewal, renewSession } from "@/shared/api/bff";
+import { applyRenewal, canRenew, isRenewalDue, publicUrl, type Renewal, renewSession } from "@/shared/api/bff";
 import { adminPath, AUTH_COOKIE, GUEST_ONLY_PATHS, MANAGER_COOKIE, managerPath, PROTECTED_PATHS, REFRESH_COOKIE, safeNext, USER_COOKIE } from "@/shared/config/auth";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/shared/i18n/config";
 
@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   // An address with a language prefix (/tg/catalog) — remember the language and drop the prefix.
   const [, first] = pathname.split("/");
   if (isLocale(first)) {
-    const url = new URL(`${pathname.slice(first.length + 1) || "/"}${search}`, request.url);
+    const url = publicUrl(`${pathname.slice(first.length + 1) || "/"}${search}`, request);
     const response = NextResponse.redirect(url);
     response.cookies.set(LOCALE_COOKIE, first, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
 
@@ -41,18 +41,18 @@ export async function proxy(request: NextRequest) {
   const signedIn = request.cookies.has(AUTH_COOKIE) || canRenew(request);
 
   if (!signedIn && isProtected) {
-    const login = new URL("/login", request.url);
+    const login = publicUrl("/login", request);
     login.searchParams.set("next", `${pathname}${search}`);
 
     return applyRenewal(NextResponse.redirect(login), renewal);
   }
 
   if (signedIn && matches(pathname, GUEST_ONLY_PATHS)) {
-    return applyRenewal(NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next"), "/account"), request.url)), renewal);
+    return applyRenewal(NextResponse.redirect(publicUrl(safeNext(request.nextUrl.searchParams.get("next"), "/account"), request)), renewal);
   }
 
   if (signedIn && request.cookies.has(MANAGER_COOKIE) && matches(pathname, ["/admin"])) {
-    return applyRenewal(NextResponse.redirect(new URL(`${managerPath(pathname)}${search}`, request.url)), renewal);
+    return applyRenewal(NextResponse.redirect(publicUrl(`${managerPath(pathname)}${search}`, request)), renewal);
   }
 
   const cookie = request.cookies.get(LOCALE_COOKIE)?.value;

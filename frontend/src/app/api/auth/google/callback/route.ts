@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { applyRenewal, callBackend, deviceName, googleRedirectUri } from "@/shared/api/bff";
+import { applyRenewal, callBackend, deviceName, googleRedirectUri, publicUrl } from "@/shared/api/bff";
 import { GOOGLE_STATE_COOKIE, safeNext } from "@/shared/config/auth";
 
 type Saved = { state: string; next: string; gmail: boolean };
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 
     return response;
   };
-  const go = (path: string) => finish(NextResponse.redirect(new URL(path, request.url)));
+  const go = (path: string) => finish(NextResponse.redirect(publicUrl(path, request)));
 
   if (!saved || saved.state !== searchParams.get("state")) return go("/login?google=failed");
 
@@ -56,5 +56,5 @@ export async function GET(request: NextRequest) {
 
   if (!upstream.ok || !payload?.data) return go(`/login?google=${SIGN_IN_ERRORS[payload?.code] ?? "failed"}`);
 
-  return finish(applyRenewal(NextResponse.redirect(new URL(saved.next, request.url)), { status: "renewed", data: payload.data, remember: true }));
+  return finish(applyRenewal(NextResponse.redirect(publicUrl(saved.next, request)), { status: "renewed", data: payload.data, remember: true }));
 }

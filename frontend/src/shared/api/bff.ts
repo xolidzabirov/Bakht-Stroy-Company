@@ -165,9 +165,32 @@ export function applyRenewal<T extends NextResponse>(response: T, renewal: Renew
   return response;
 }
 
+/**
+ * Public browser origin for redirects and OAuth callbacks.
+ * Behind reverse proxies (Caddy in Docker) Next.js standalone binds 0.0.0.0:3000, so request.url
+ * does not reflect the public hostname — use forwarded headers first, then NEXT_PUBLIC_SITE_URL.
+ */
+export function publicOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || request.headers.get("host")?.trim();
+
+  if (host && !host.startsWith("0.0.0.0")) {
+    const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || request.nextUrl.protocol.replace(/:$/, "") || "http";
+
+    return `${proto}://${host}`;
+  }
+
+  return request.nextUrl.origin.includes("0.0.0.0") ? env.siteUrl : request.nextUrl.origin;
+}
+
+/** Absolute URL on the public browser origin for Route Handler and proxy redirects. */
+export function publicUrl(path: string, request: NextRequest): URL {
+  return new URL(path, publicOrigin(request));
+}
+
 /** Where Google brings people back: this address must be in the Google Cloud project. */
 export function googleRedirectUri(request: NextRequest): string {
-  return `${request.nextUrl.origin}/api/auth/google/callback`;
+  return `${publicOrigin(request)}/api/auth/google/callback`;
 }
 
 /** Passes the Laravel answer to the browser as is (status, JSON error format). */
