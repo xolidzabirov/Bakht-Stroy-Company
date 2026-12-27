@@ -48,7 +48,11 @@ export function ClientChat({ variant, active }: { variant: "panel" | "page"; act
           {manager?.is_online && <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface bg-success" />}
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block truncate">{manager ? (manager.is_assigned ? manager.name : c.team) : c.title}</b>
+          {variant === "page" ? (
+            <h1 className="block truncate font-bold">{manager ? (manager.is_assigned ? manager.name : c.team) : c.title}</h1>
+          ) : (
+            <b className="block truncate">{manager ? (manager.is_assigned ? manager.name : c.team) : c.title}</b>
+          )}
           <span className={cn("block truncate text-xs", thread.typing ? "font-semibold text-primary" : manager?.is_online ? "text-success" : "text-muted-foreground")}>
             {thread.typing ? c.typing : manager ? `${manager.is_assigned ? `${c.manager} · ` : ""}${presence(manager.is_online, manager.last_seen_at, locale, c)}` : "…"}
           </span>

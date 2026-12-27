@@ -28,7 +28,7 @@ export function QuickCreate({ isAdmin }: { isAdmin: boolean }) {
       <DropdownMenuContent align="end" sideOffset={8} className="w-52 rounded-xl p-1.5">
         {items.map(({ href, label, icon: Icon }) => (
           <DropdownMenuItem key={href} asChild className="cursor-pointer gap-3 rounded-lg px-2.5 py-2 font-medium">
-            <Link href={href}>
+            <Link prefetch={false} href={href}>
               <span className="grid size-7 place-items-center rounded-md bg-muted">
                 <Icon className="size-4" />
               </span>

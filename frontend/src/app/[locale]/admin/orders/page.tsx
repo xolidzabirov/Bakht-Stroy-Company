@@ -75,7 +75,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 {orders.data.map((order) => (
                   <tr key={order.id} className="relative transition hover:bg-muted/40">
                     <td className="px-4 py-3">
-                      <Link href={routes.adminOrder(order.number)} className="font-bold after:absolute after:inset-0 hover:underline">
+                      <Link prefetch={false} href={routes.adminOrder(order.number)} className="font-bold after:absolute after:inset-0 hover:underline">
                         {order.number}
                       </Link>
                       <span className="block text-xs text-muted-foreground">{dateTime.format(new Date(order.created_at))}</span>
@@ -105,7 +105,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <ul className="space-y-2 md:hidden">
             {orders.data.map((order) => (
               <li key={order.id}>
-                <Link href={routes.adminOrder(order.number)} className="block rounded-2xl border border-border bg-surface p-4 transition active:bg-muted">
+                <Link prefetch={false} href={routes.adminOrder(order.number)} className="block rounded-2xl border border-border bg-surface p-4 transition active:bg-muted">
                   <span className="flex items-center justify-between gap-2">
                     <b>{order.number}</b>
                     <b className="tabular-nums">{formatMoney(order.total, locale)}</b>

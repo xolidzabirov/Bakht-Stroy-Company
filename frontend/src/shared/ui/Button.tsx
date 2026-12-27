@@ -25,10 +25,10 @@ export function Button({ variant = "primary", size = "md", className, children, 
   );
 }
 
-export function ButtonLink({ variant = "primary", size = "md", className, children, ...props }: StyleProps & ComponentProps<typeof Link>) {
+export function ButtonLink({ variant = "primary", size = "md", className, children, prefetch = false, ...props }: StyleProps & ComponentProps<typeof Link>) {
   return (
     <KitButton asChild variant={variants[variant]} size={sizes[size]} className={className}>
-      <Link {...props}>{children}</Link>
+      <Link prefetch={prefetch} {...props}>{children}</Link>
     </KitButton>
   );
 }

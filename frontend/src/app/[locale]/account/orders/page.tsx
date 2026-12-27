@@ -40,6 +40,7 @@ export default async function AccountOrdersPage({ searchParams }: Props) {
       <div className="mt-5 flex flex-wrap gap-2 pb-1">
         {FILTERS.map((value) => (
           <Link
+            prefetch={false}
             key={value}
             href={href(value)}
             className={cn(

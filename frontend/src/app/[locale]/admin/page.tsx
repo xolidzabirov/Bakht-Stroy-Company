@@ -102,7 +102,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             );
             const box = "block rounded-2xl border bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition sm:p-5";
             return href ? (
-              <Link key={label} href={href} className={`${box} ${accent ? "border-destructive/40" : "border-border"} hover:-translate-y-0.5 hover:shadow-md`}>
+              <Link prefetch={false} key={label} href={href} className={`${box} ${accent ? "border-destructive/40" : "border-border"} hover:-translate-y-0.5 hover:shadow-md`}>
                 {body}
               </Link>
             ) : (
@@ -152,7 +152,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <ul className="space-y-2.5">
             {stats.orders.by_status.map((status) => (
               <li key={status.value}>
-                <Link href={`${routes.adminOrders}?status=${status.value}`} className="group grid grid-cols-[6.5rem_1fr_2.5rem] items-center sm:grid-cols-[8rem_1fr_2.5rem] gap-3 text-sm">
+                <Link prefetch={false} href={`${routes.adminOrders}?status=${status.value}`} className="group grid grid-cols-[6.5rem_1fr_2.5rem] items-center sm:grid-cols-[8rem_1fr_2.5rem] gap-3 text-sm">
                   <span className="truncate font-medium group-hover:underline">{status.label}</span>
                   <span className="h-2.5 rounded-full bg-muted">
                     <span className={`block h-full rounded-full transition-[width] duration-500 ease-out ${STATUS_BARS[status.value] ?? "bg-foreground"}`} style={{ width: `${(status.count / statusMax) * 100}%` }} />
@@ -173,7 +173,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 <li key={`${product.product_id}-${product.name}`} className="flex items-center gap-3 py-2.5 text-sm">
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">{index + 1}</span>
                   {product.product_id ? (
-                    <Link href={routes.adminProduct(product.product_id)} className="min-w-0 flex-1 truncate font-medium hover:underline">
+                    <Link prefetch={false} href={routes.adminProduct(product.product_id)} className="min-w-0 flex-1 truncate font-medium hover:underline">
                       {product.name}
                     </Link>
                   ) : (
@@ -200,7 +200,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             ].map(([label, value, href]) => (
               <div key={String(label)} className="rounded-xl bg-muted p-3">
                 <p className="text-xl font-extrabold">{value}</p>
-                <p className="text-xs text-muted-foreground">{href ? <Link href={String(href)} className="hover:underline">{label}</Link> : label}</p>
+                <p className="text-xs text-muted-foreground">{href ? <Link prefetch={false} href={String(href)} className="hover:underline">{label}</Link> : label}</p>
               </div>
             ))}
           </div>
@@ -214,7 +214,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             </span>
           }
           actions={
-            <Link href={routes.adminProducts} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+            <Link prefetch={false} href={routes.adminProducts} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
               {t.admin.nav.products}
               <ArrowRight className="size-4" />
             </Link>
@@ -226,7 +226,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             <ul className="max-h-80 divide-y divide-border overflow-y-auto">
               {lowStock.map((product) => (
                 <li key={product.id}>
-                  <Link href={routes.adminProduct(product.id)} className="flex items-center gap-3 py-2.5 text-sm hover:bg-muted/50">
+                  <Link prefetch={false} href={routes.adminProduct(product.id)} className="flex items-center gap-3 py-2.5 text-sm hover:bg-muted/50">
                     {product.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={product.image.thumb} alt="" className="size-10 shrink-0 rounded-lg bg-muted object-cover" />

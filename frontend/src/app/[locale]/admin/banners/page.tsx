@@ -39,6 +39,7 @@ export default async function AdminBannersPage({ searchParams }: { searchParams:
       <nav aria-label={b.title} className="mb-5 inline-flex max-w-full flex-wrap rounded-xl border border-border bg-surface p-1">
         {tabs.map(({ value, label, icon: Icon }) => (
           <Link
+            prefetch={false}
             key={value}
             href={value === "hero" ? routes.adminBanners : `${routes.adminBanners}?placement=${value}`}
             aria-current={placement === value ? "page" : undefined}

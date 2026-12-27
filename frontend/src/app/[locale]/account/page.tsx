@@ -62,7 +62,7 @@ export default async function AccountOverviewPage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-extrabold">{o.lastOrder}</h2>
           {data.last_order && (
-            <Link href={routes.accountOrders} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+            <Link prefetch={false} href={routes.accountOrders} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
               {o.allOrders}
               <ArrowRight className="size-4" />
             </Link>
@@ -83,7 +83,7 @@ export default async function AccountOverviewPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {links.map(({ href, icon: Icon, label, value }) => (
-          <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 transition hover:border-foreground/30">
+          <Link prefetch={false} key={href} href={href} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 transition hover:border-foreground/30">
             <span className="grid size-11 place-items-center rounded-xl bg-brand-soft">
               <Icon className="size-5" />
             </span>

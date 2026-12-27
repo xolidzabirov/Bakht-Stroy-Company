@@ -45,11 +45,11 @@ async function AccountShell({ children }: Readonly<{ children: React.ReactNode }
       <SkipLink />
       <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <Link href={routes.home} title={t.header.homeAria}>
+          <Link prefetch={false} href={routes.home} title={t.header.homeAria}>
             <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <Link href={routes.home} className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex">
+            <Link prefetch={false} href={routes.home} className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex">
               <ArrowLeft className="size-4" />
               {t.acc.nav.toSite}
             </Link>

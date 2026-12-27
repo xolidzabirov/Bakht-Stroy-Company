@@ -145,6 +145,7 @@ function NavList({ user, onNavigate }: { user: AdminUser; onNavigate?: () => voi
                 return (
                   <li key={href}>
                     <Link
+                      prefetch={false}
                       href={href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
@@ -170,6 +171,7 @@ function NavList({ user, onNavigate }: { user: AdminUser; onNavigate?: () => voi
       {/* Who is signed in — the card opens their profile — and the way back to the shop. */}
       <div className="border-t border-white/10 p-3 short:p-2">
         <Link
+          prefetch={false}
           href={profile}
           onClick={onNavigate}
           aria-current={pathname === profile ? "page" : undefined}
@@ -189,6 +191,7 @@ function NavList({ user, onNavigate }: { user: AdminUser; onNavigate?: () => voi
           <Settings aria-hidden className="size-4 shrink-0 text-white/45 transition group-hover:text-white" />
         </Link>
         <Link
+          prefetch={false}
           href={routes.home}
           onClick={onNavigate}
           className="mt-2 flex h-9 items-center justify-center short:mt-1 short:h-8 gap-2 rounded-lg border border-white/10 text-xs font-semibold text-white/70 transition hover:border-brand/50 hover:text-brand"
@@ -206,7 +209,7 @@ function AdminBrand({ isAdmin }: { isAdmin: boolean }) {
   const { t } = useAdminI18n();
 
   return (
-    <Link href={isAdmin ? routes.admin : managerPath(routes.admin)} className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+    <Link prefetch={false} href={isAdmin ? routes.admin : managerPath(routes.admin)} className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
       <LogoMark className="size-9 shrink-0" />
       <span className="min-w-0 leading-tight">
         <span className="block text-[15px] font-bold tracking-tight text-white">BAKHT STROY</span>
@@ -251,7 +254,7 @@ export function AdminBottomNav({ isAdmin }: { isAdmin: boolean }) {
 
           return (
             <li key={href} className="min-w-0">
-              <Link href={target} aria-current={active ? "page" : undefined} className={cn("flex h-full flex-col items-center justify-center gap-0.5 transition-colors", active ? "text-foreground" : "text-muted-foreground")}>
+              <Link prefetch={false} href={target} aria-current={active ? "page" : undefined} className={cn("flex h-full flex-col items-center justify-center gap-0.5 transition-colors", active ? "text-foreground" : "text-muted-foreground")}>
                 <span className={cn("relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-200", active && "bg-brand text-ink")}>
                   <Icon className="size-[18px]" />
                   {badge ? <span className="absolute -right-0.5 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold tabular-nums text-white">{badge > 99 ? "99+" : badge}</span> : null}

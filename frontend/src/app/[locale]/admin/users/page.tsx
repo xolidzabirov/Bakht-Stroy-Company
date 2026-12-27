@@ -78,7 +78,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
               const role = roleOf(user);
               return (
                 <li key={user.id}>
-                  <Link href={routes.adminUser(user.id)} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition hover:bg-muted/40 lg:grid-cols-[1.4fr_1.2fr_8rem_9rem_7rem]">
+                  <Link prefetch={false} href={routes.adminUser(user.id)} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition hover:bg-muted/40 lg:grid-cols-[1.4fr_1.2fr_8rem_9rem_7rem]">
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink font-display font-extrabold text-brand">{user.name.charAt(0)}</span>
                       <span className="min-w-0">

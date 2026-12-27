@@ -14,6 +14,7 @@ export async function OrderCard({ order }: { order: OrderSummary }) {
 
   return (
     <Link
+      prefetch={false}
       href={routes.accountOrder(order.number)}
       className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-foreground/30 hover:shadow-lg hover:shadow-black/5 sm:p-5"
     >

@@ -68,7 +68,7 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {news.data.map((item) => (
               <li key={item.id}>
-                <Link href={routes.adminNewsEdit(item.id)} className="flex items-center gap-4 p-3 transition hover:bg-muted/40 sm:p-4">
+                <Link prefetch={false} href={routes.adminNewsEdit(item.id)} className="flex items-center gap-4 p-3 transition hover:bg-muted/40 sm:p-4">
                   {item.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.cover.thumb} alt="" className="h-16 w-24 shrink-0 rounded-xl bg-muted object-cover" />

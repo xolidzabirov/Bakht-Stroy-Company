@@ -36,7 +36,7 @@ export function AccountNav({ unread, variant }: { unread: number; variant: "side
         <ul className="flex overflow-x-auto [scrollbar-width:none]">
           {items.map(({ href, label, icon: Icon, exact, badge }) => (
             <li key={href} className="min-w-[4.5rem] flex-1">
-              <Link href={href} className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold", isActive(href, exact) ? "text-foreground" : "text-muted-foreground")}>
+              <Link prefetch={false} href={href} className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold", isActive(href, exact) ? "text-foreground" : "text-muted-foreground")}>
                 <span className="relative">
                   <Icon className={cn("size-5", isActive(href, exact) && "text-primary")} />
                   {badge ? <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] text-white">{badge}</span> : null}
@@ -54,6 +54,7 @@ export function AccountNav({ unread, variant }: { unread: number; variant: "side
     <nav className="space-y-1">
       {items.map(({ href, label, icon: Icon, exact, badge }) => (
         <Link
+          prefetch={false}
           key={href}
           href={href}
           aria-current={isActive(href, exact) ? "page" : undefined}

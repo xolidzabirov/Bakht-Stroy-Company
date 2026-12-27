@@ -78,6 +78,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           else next.delete("category");
           return (
             <Link
+              prefetch={false}
               key={c.slug || "all"}
               href={`${routes.adminProducts}?${next}`}
               aria-current={active ? "page" : undefined}
@@ -106,7 +107,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
                 className="group flex animate-in flex-col overflow-hidden rounded-2xl border border-border bg-surface fade-in-0 slide-in-from-bottom-2 card-hover fill-mode-both"
               >
-                <Link href={routes.adminProduct(product.id)} tabIndex={-1} aria-hidden className="relative block aspect-[4/3] overflow-hidden bg-muted">
+                <Link prefetch={false} href={routes.adminProduct(product.id)} tabIndex={-1} aria-hidden className="relative block aspect-[4/3] overflow-hidden bg-muted">
                   {product.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={product.image.card} alt="" loading="lazy" className={cn("size-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]", !product.is_active && "opacity-50 grayscale")} />
@@ -127,7 +128,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 </Link>
 
                 <div className="flex flex-1 flex-col p-4 pb-3">
-                  <Link href={routes.adminProduct(product.id)} className="line-clamp-2 min-h-10 text-sm font-semibold leading-snug hover:underline">
+                  <Link prefetch={false} href={routes.adminProduct(product.id)} className="line-clamp-2 min-h-10 text-sm font-semibold leading-snug hover:underline">
                     {product.name}
                   </Link>
                   <p className="mt-1 flex min-w-0 gap-2 text-xs text-muted-foreground">
