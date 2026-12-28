@@ -21,7 +21,7 @@ class ContentSeeder extends Seeder
             'name' => 'Bakht Stroy Company',
             'description' => 'Таъмини ҳама намудҳои масолеҳи сохтмонӣ ва таъмири роҳҳои маҳаллӣ — все виды строительных материалов и ремонт местных дорог.',
             'phones' => ['+992907666609', '+992929666609', '+992306666609'],
-            'email' => 'bahktstroy90@gmail.com',
+            'email' => 'bakhtstroy.9@gmail.com',
             'address' => 'Душанбе, ул. Джабор Расулов',
             'work_hours' => 'Пн–Сб 08:00–17:30, Вс — выходной',
             'map' => ['lat' => 38.5737, 'lng' => 68.7738],
