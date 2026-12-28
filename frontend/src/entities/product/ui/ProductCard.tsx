@@ -50,18 +50,20 @@ export async function ProductCard({ product, action, favorite, priority = false 
             className="absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
           />
         )}
-        <div className={`pointer-events-none absolute left-2.5 right-2.5 z-[2] flex flex-wrap items-center gap-1.5 ${images.length > 1 ? "bottom-9" : "bottom-2.5"}`}>
-          {product.is_featured && <Badge className="max-sm:px-1.5 max-sm:text-[11px]">{t.common.hit}</Badge>}
-          {product.discount_percent ? <Badge tone="danger" className="bg-danger text-white max-sm:px-1.5 max-sm:text-[11px]">−{product.discount_percent}%</Badge> : null}
-        </div>
         <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 z-[2] h-[3px] w-full origin-left scale-x-0 bg-brand transition-transform duration-500 ease-out group-hover:scale-x-100" />
       </div>
       {/* The heart comes on hover, and stays when the product is already in favorites. */}
       {favorite && <div className="absolute right-3 top-3 z-10 transition duration-300 can-hover:-translate-y-1 can-hover:opacity-0 focus-within:translate-y-0 focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 has-[[aria-pressed=true]]:translate-y-0 has-[[aria-pressed=true]]:opacity-100">{favorite}</div>}
 
       <div className="flex flex-1 flex-col p-4">
-        {product.category?.name && (
-          <p className="mb-1 text-xs text-muted-foreground">{product.category.name}</p>
+        {(product.category?.name || product.is_featured || product.discount_percent) && (
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            {product.is_featured && <Badge className="px-2 py-0.5 text-[11px]">{t.common.hit}</Badge>}
+            {product.discount_percent ? <Badge tone="danger" className="bg-danger px-2 py-0.5 text-[11px] text-white">−{product.discount_percent}%</Badge> : null}
+            {product.category?.name && (
+              <p className="text-xs text-muted-foreground">{product.category.name}</p>
+            )}
+          </div>
         )}
         {/* One link for the whole card (it stretches over it): the buttons below sit above it. */}
         <Link prefetch={false} href={routes.product(product.slug)} className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug after:absolute after:inset-0">

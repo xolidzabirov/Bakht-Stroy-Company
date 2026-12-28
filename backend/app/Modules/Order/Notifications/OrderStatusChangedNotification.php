@@ -18,6 +18,8 @@ final class OrderStatusChangedNotification extends Notification implements Shoul
 {
     use Queueable;
 
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         public readonly Order $order,
         public readonly OrderStatus $status,

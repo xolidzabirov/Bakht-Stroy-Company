@@ -88,7 +88,7 @@ export default async function AdminUserPage({ params }: Props) {
                       <b className="w-24">{order.number}</b>
                       <span className="text-muted-foreground">{formatDate(order.created_at, locale)}</span>
                       <OrderStatusBadge status={order.status} />
-                      <PaymentBadge status={order.payment_status} />
+                      <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
                       <b className="ml-auto tabular-nums">{formatMoney(order.total, locale)}</b>
                     </Link>
                   </li>

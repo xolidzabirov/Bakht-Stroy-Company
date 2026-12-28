@@ -7,6 +7,7 @@ namespace App\Modules\Order\Http\Controllers\Admin;
 use App\Modules\Order\Actions\ChangeOrderStatus;
 use App\Modules\Order\Enums\OrderStatus;
 use App\Modules\Order\Enums\PaymentStatus;
+use App\Modules\Order\Exceptions\InvalidPaymentStatusException;
 use App\Modules\Order\Exceptions\InvalidStatusTransitionException;
 use App\Modules\Order\Http\Requests\Admin\AdminOrderIndexRequest;
 use App\Modules\Order\Http\Requests\Admin\ChangeOrderStatusRequest;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 #[Group('Админ: заказы', weight: 13)]
@@ -97,14 +99,46 @@ final class OrderController extends Controller
      * Изменить статус оплаты
      *
      * pending — ожидает, paid — оплачен, refunded — возвращён.
+     * Нельзя отметить оплаченным отменённый заказ, вернуть выполненный в ожидание или изменить уже возвращённую оплату.
+     *
+     * @throws InvalidPaymentStatusException
      */
-    public function changePayment(Request $request, Order $order): AdminOrderResource
+    public function changePayment(Request $request, Order $order, #[CurrentUser] User $staff): AdminOrderResource
     {
         $request->validate(['payment_status' => ['required', Rule::enum(PaymentStatus::class)]]);
+        $next = PaymentStatus::from($request->string('payment_status')->toString());
 
-        $order->update(['payment_status' => PaymentStatus::from($request->string('payment_status')->toString())]);
+        $updated = DB::transaction(function () use ($order, $next, $staff): Order {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $current = $locked->payment_status;
 
-        return AdminOrderResource::make($order->load(['user', 'items.product.media', 'history.author']));
+            if ($current === $next) {
+                return $locked;
+            }
+
+            if ($current === PaymentStatus::Refunded) {
+                throw new InvalidPaymentStatusException('Оплата уже возвращена — статус оплаты больше не меняется.');
+            }
+
+            if ($locked->status === OrderStatus::Cancelled && $next === PaymentStatus::Paid) {
+                throw new InvalidPaymentStatusException('Нельзя отметить отменённый заказ как оплаченный.');
+            }
+
+            if ($locked->status === OrderStatus::Completed && $next === PaymentStatus::Pending) {
+                throw new InvalidPaymentStatusException('Нельзя вернуть выполненный заказ в ожидание оплаты.');
+            }
+
+            $locked->update(['payment_status' => $next]);
+            $locked->history()->create([
+                'status' => $locked->status,
+                'comment' => "Оплата: {$current->label()} → {$next->label()}",
+                'changed_by' => $staff->id,
+            ]);
+
+            return $locked;
+        });
+
+        return AdminOrderResource::make($updated->load(['user', 'items.product.media', 'history.author']));
     }
 
     /**

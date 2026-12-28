@@ -15,7 +15,8 @@ const icons = [PackageCheck, Heart, BellRing];
  */
 export default async function AuthLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   await setLocaleFrom(params);
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
+  const city = locale === "en" ? "Dushanbe" : "Душанбе";
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -26,7 +27,7 @@ export default async function AuthLayout({ children, params }: Readonly<{ childr
           style={{ backgroundImage: "repeating-linear-gradient(135deg, var(--brand) 0 2px, transparent 2px 28px)" }}
         />
         <Link href={routes.home} className="relative w-fit">
-          <Logo inverted />
+          <Logo inverted city={city} />
         </Link>
 
         <div className="relative my-auto max-w-md py-12">
@@ -60,16 +61,21 @@ export default async function AuthLayout({ children, params }: Readonly<{ childr
       </aside>
 
       <main className="flex flex-col px-4 py-6 sm:px-8 lg:px-16">
-        <div className="flex items-center justify-between gap-3">
-          <Link href={routes.home} className="lg:hidden">
-            <Logo />
+        <div className="flex items-center justify-between gap-2">
+          <Link href={routes.home} className="shrink-0 lg:hidden">
+            <Logo city={city} className="[&>span:last-child>span:last-child]:hidden max-[400px]:[&>span:last-child>span:first-child]:text-base" />
           </Link>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LocaleSwitcher />
             <ThemeToggle />
-            <Link href={routes.home} className="ml-1 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="size-4" />
-              {t.common.toSite}
+            <Link
+              href={routes.home}
+              aria-label={t.common.toSite}
+              title={t.common.toSite}
+              className="ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground max-[420px]:w-10 max-[420px]:justify-center max-[420px]:px-0"
+            >
+              <ArrowLeft className="size-4 shrink-0" />
+              <span className="max-[420px]:sr-only">{t.common.toSite}</span>
             </Link>
           </div>
         </div>

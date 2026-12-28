@@ -7,7 +7,7 @@ import type { ProductDetails } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt, plural } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatMoney, formatPhone } from "@/shared/lib/format";
+import { formatMoney, formatPhone, formatUnit } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui";
 import { Stars } from "@/shared/ui/Stars";
 import { ProductGallery } from "./ProductGallery";
@@ -32,22 +32,19 @@ export async function ProductDetailsView({ product, phone, whatsapp, delivery }:
   return (
     <>
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <ProductGallery
-          images={images}
-          name={product.name}
-          badges={
-            <>
-              {product.is_featured && <Badge className="text-sm">{t.common.hitLong}</Badge>}
-              {product.discount_percent ? <Badge tone="danger" className="bg-danger text-sm text-white">−{product.discount_percent}%</Badge> : null}
-            </>
-          }
-        />
+        <ProductGallery images={images} name={product.name} />
 
         <div>
-          {product.category && (
-            <Link prefetch={false} href={routes.category(product.category.slug)} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground">
-              {product.category.name}
-            </Link>
+          {(product.category || product.is_featured || product.discount_percent) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {product.category && (
+                <Link prefetch={false} href={routes.category(product.category.slug)} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground">
+                  {product.category.name}
+                </Link>
+              )}
+              {product.is_featured && <Badge className="text-xs">{t.common.hitLong}</Badge>}
+              {product.discount_percent ? <Badge tone="danger" className="bg-danger text-xs text-white">−{product.discount_percent}%</Badge> : null}
+            </div>
           )}
           <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">{product.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{fmt(t.product.sku, { sku: product.sku ?? "" })}</p>
@@ -75,10 +72,10 @@ export async function ProductDetailsView({ product, phone, whatsapp, delivery }:
             <ul className="mt-4 space-y-1.5 text-sm">
               <li className={product.in_stock ? "flex items-center gap-2 font-semibold text-success" : "flex items-center gap-2 font-semibold text-danger"}>
                 {product.in_stock ? <Check className="size-4" /> : <X className="size-4" />}
-                {product.in_stock ? fmt(t.product.inStockQty, { qty: product.stock, unit }) : t.product.outOfStock}
+                {product.in_stock ? fmt(t.product.inStockQty, { qty: product.stock, unit: formatUnit(product.unit.value, product.stock, locale, unit) }) : t.product.outOfStock}
               </li>
               {product.min_order_qty > 1 && (
-                <li className="text-muted-foreground">{fmt(t.product.minOrder, { qty: product.min_order_qty, unit, sum: money(product.price * product.min_order_qty) })}</li>
+                <li className="text-muted-foreground">{fmt(t.product.minOrder, { qty: product.min_order_qty, unit: formatUnit(product.unit.value, product.min_order_qty, locale, unit), sum: money(product.price * product.min_order_qty) })}</li>
               )}
             </ul>
 

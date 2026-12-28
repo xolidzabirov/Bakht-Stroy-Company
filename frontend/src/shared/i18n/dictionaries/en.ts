@@ -789,6 +789,7 @@ export const en: Dictionary = {
       markRefunded: "Refund",
       markPending: "Back to “Awaiting payment”",
       paymentChanged: "Payment updated",
+      refundNeeded: "This order is cancelled, but payment is still marked as paid. Process the refund and update the payment status.",
       items: "Products",
       qty: "Qty",
       price: "Price",

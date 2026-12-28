@@ -177,7 +177,7 @@ function NavList({ user, onNavigate }: { user: AdminUser; onNavigate?: () => voi
           aria-current={pathname === profile ? "page" : undefined}
           title={t.admin.nav.profile}
           className={cn(
-            "group relative flex items-center gap-3 rounded-xl p-2 transition-colors short:p-1.5",
+            "group relative flex items-center gap-2.5 rounded-xl p-2 transition-colors short:p-1.5",
             pathname === profile ? "bg-white/[0.12]" : "bg-white/[0.05] hover:bg-white/[0.09]",
           )}
         >
@@ -222,7 +222,7 @@ function AdminBrand({ isAdmin }: { isAdmin: boolean }) {
 /** Left column on desktop. */
 export function AdminSidebar({ user }: { user: AdminUser }) {
   return (
-    <aside className="hidden w-64 shrink-0 flex-col bg-ink lg:flex dark:border-r dark:border-white/10">
+    <aside className="hidden w-[272px] shrink-0 flex-col bg-ink lg:flex dark:border-r dark:border-white/10">
       <AdminBrand isAdmin={user.isAdmin} />
       <div className="min-h-0 flex-1">
         <NavList user={user} />

@@ -124,12 +124,7 @@ export function CheckoutForm({ cart, buyNow, addresses, user, delivery, workHour
     };
 
     try {
-      // A new address the person wants to keep is saved first, then the order uses it.
-      let addressId = !newAddress && values.delivery_type === "delivery" ? Number(values.address_id) : null;
-      if (newAddress && values.save_address) {
-        const saved = await bff<{ data: Address }>("/api/proxy/me/addresses", { body: { ...address, is_default: addresses.length === 0 } });
-        addressId = saved.data.id;
-      }
+      const addressId = !newAddress && values.delivery_type === "delivery" ? Number(values.address_id) : null;
 
       const response = await bff<{ data: Order }>("/api/proxy/orders", {
         body: {
@@ -143,6 +138,15 @@ export function CheckoutForm({ cart, buyNow, addresses, user, delivery, workHour
           ...buyNow,
         },
       });
+
+      // Save the new address only after the order succeeds, avoiding orphan/duplicate addresses on failed attempts.
+      if (newAddress && values.save_address) {
+        try {
+          await bff<{ data: Address }>("/api/proxy/me/addresses", { body: { ...address, is_default: addresses.length === 0 } });
+        } catch {
+          // Order is already created; do not block navigation to confirmation.
+        }
+      }
 
       if (!buyNow) queryClient.setQueryData(cartKey, { items: [], items_count: 0, subtotal: 0, has_problems: false, can_checkout: false });
       router.push(routes.orderPlaced(response.data.number));

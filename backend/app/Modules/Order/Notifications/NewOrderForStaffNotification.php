@@ -16,6 +16,8 @@ final class NewOrderForStaffNotification extends Notification implements ShouldQ
 {
     use Queueable;
 
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public readonly Order $order) {}
 
     /**

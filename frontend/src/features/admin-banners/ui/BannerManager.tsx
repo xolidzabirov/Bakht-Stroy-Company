@@ -11,6 +11,7 @@ import type { Banner } from "@/shared/api/types";
 import { useAdminI18n } from "@/shared/i18n/client";
 import { fmt } from "@/shared/i18n/format";
 import { cn } from "@/shared/lib/cn";
+import { SHOP_TIME_ZONE } from "@/shared/lib/format";
 import { Button, Field, FormAlert, TextInput } from "@/shared/ui";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/ui/kit/dialog";
 import { Switch } from "@/shared/ui/kit/switch";
@@ -49,7 +50,7 @@ export function BannerManager({ banners, placement }: { banners: Banner[]; place
   const [editing, setEditing] = useState<Banner | "new" | null>(null);
   const [deleting, setDeleting] = useState<Banner | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
-  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE });
 
   const fail = (error: unknown) => toast.error(error instanceof ApiError ? error.message : t.errors.generic);
 

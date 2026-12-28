@@ -29,12 +29,18 @@ export function FloatingChat() {
 
   if (open && !mounted) setMounted(true);
 
-  // Esc closes the window; the page behind does not scroll on phones while the chat is full screen.
+  // Esc closes the window; lock body scroll on phones while the chat is full screen.
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && chatPanel.close();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const mobile = window.matchMedia("(max-width: 639px)").matches;
+    const prevOverflow = document.body.style.overflow;
+    if (mobile) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (mobile) document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
 
   if (!customer) return null;

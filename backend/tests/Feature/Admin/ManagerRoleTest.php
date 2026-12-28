@@ -33,7 +33,6 @@ it('lets managers work with the shop', function (string $method, string $uri) {
     ['GET', '/api/v1/admin/news'],
     ['GET', '/api/v1/admin/banners'],
     ['GET', '/api/v1/admin/messages'],
-    ['GET', '/api/v1/admin/users'],
     ['GET', '/api/v1/admin/settings'],
 ]);
 
@@ -46,9 +45,11 @@ it('lets managers change order statuses', function () {
         ->assertJsonPath('data.history.0.author.name', 'Менеджер Фаррух');
 });
 
-it('keeps blocking, roles and store settings for admins only', function () {
+it('keeps users list, blocking, roles and store settings for admins only', function () {
     $client = User::factory()->client()->create();
 
+    $this->withToken($this->managerToken)->getJson('/api/v1/admin/users')->assertForbidden();
+    $this->withToken($this->managerToken)->getJson("/api/v1/admin/users/{$client->id}")->assertForbidden();
     $this->withToken($this->managerToken)->patchJson("/api/v1/admin/users/{$client->id}/block")->assertForbidden();
     $this->withToken($this->managerToken)->patchJson("/api/v1/admin/users/{$client->id}/role", ['role' => 'manager'])->assertForbidden();
     $this->withToken($this->managerToken)->putJson('/api/v1/admin/settings', ['delivery' => ['price' => 1]])->assertForbidden();

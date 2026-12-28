@@ -6,6 +6,8 @@ type LogoProps = {
   withText?: boolean;
   /** Text color for dark backgrounds. */
   inverted?: boolean;
+  /** Localized city label under the wordmark. */
+  city?: string;
 };
 
 // Joined into one line: a line break inside the attribute differs between the server HTML and the browser (hydration error).
@@ -32,7 +34,7 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, withText = true, inverted = false }: LogoProps) {
+export function Logo({ className, withText = true, inverted = false, city = "Душанбе" }: LogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark className="size-10 shrink-0" />
@@ -40,14 +42,14 @@ export function Logo({ className, withText = true, inverted = false }: LogoProps
         <span className="leading-none">
           <span
             className={cn(
-              "block font-display text-lg font-extrabold tracking-tight",
+              "block whitespace-nowrap font-display text-lg font-extrabold tracking-tight",
               inverted ? "text-white" : "text-foreground",
             )}
           >
             BAKHT STROY
           </span>
-          <span className={cn("hidden text-[10px] font-medium uppercase tracking-[0.18em] min-[400px]:block", inverted ? "text-white/60" : "text-muted-foreground")}>
-            company · Душанбе
+          <span className={cn("hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.18em] min-[400px]:block", inverted ? "text-white/60" : "text-muted-foreground")}>
+            company · {city}
           </span>
         </span>
       )}

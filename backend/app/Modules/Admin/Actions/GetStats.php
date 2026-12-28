@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Actions;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Order\Enums\OrderStatus;
+use App\Modules\Order\Enums\PaymentStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\User\Enums\Role;
 use App\Modules\User\Models\User;
@@ -94,10 +95,17 @@ final class GetStats
         $amount = (int) (clone $notCancelled)->sum('total');
 
         return [
-            /** Выполненные заказы за всё время, в дирамах. */
-            'completed_all_time' => (int) Order::query()->where('status', OrderStatus::Completed)->sum('total'),
-            /** Выполненные заказы за период, в дирамах. */
-            'completed_in_period' => (int) Order::query()->where('status', OrderStatus::Completed)->where('created_at', '>=', $from)->sum('total'),
+            /** Выполненные оплаченные заказы за всё время, в дирамах. */
+            'completed_all_time' => (int) Order::query()
+                ->where('status', OrderStatus::Completed)
+                ->where('payment_status', PaymentStatus::Paid)
+                ->sum('total'),
+            /** Выполненные оплаченные заказы за период, в дирамах. */
+            'completed_in_period' => (int) Order::query()
+                ->where('status', OrderStatus::Completed)
+                ->where('payment_status', PaymentStatus::Paid)
+                ->where('created_at', '>=', $from)
+                ->sum('total'),
             /** Все неотменённые заказы за период, в дирамах. */
             'orders_amount_in_period' => $amount,
             'average_check' => $count > 0 ? intdiv($amount, $count) : 0,

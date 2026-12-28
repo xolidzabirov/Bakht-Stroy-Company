@@ -37,7 +37,7 @@ async function AccountShell({ children }: Readonly<{ children: React.ReactNode }
   // Managers and admins work in the admin panel, their own profile and settings included.
   if (user.is_staff) redirect((await headers()).get("x-pathname") === routes.accountSettings ? routes.adminProfile : routes.admin);
 
-  const [{ t }, dashboard] = await Promise.all([getI18n(), userFetch<{ data: { unread_notifications_count: number } }>("/me/dashboard")]);
+  const [{ t, locale }, dashboard] = await Promise.all([getI18n(), userFetch<{ data: { unread_notifications_count: number } }>("/me/dashboard")]);
   const unread = dashboard.data.unread_notifications_count;
 
   return (
@@ -46,7 +46,7 @@ async function AccountShell({ children }: Readonly<{ children: React.ReactNode }
       <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link prefetch={false} href={routes.home} title={t.header.homeAria}>
-            <Logo />
+            <Logo city={locale === "en" ? "Dushanbe" : "Душанбе"} />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <Link prefetch={false} href={routes.home} className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex">

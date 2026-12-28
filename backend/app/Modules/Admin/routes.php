@@ -7,11 +7,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'active', 'role:admin|manager'])->group(function () {
     Route::get('stats', StatsController::class)->name('stats');
 
-    Route::get('users', [UserController::class, 'index'])->name('users.index');
-    Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
-
-    // Admin only: new accounts, passwords, blocking and roles.
+    // Admin only: customer list, new accounts, passwords, blocking and roles.
     Route::middleware('role:admin')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::post('users/{user}/password', [UserController::class, 'resetPassword'])->whereNumber('user')->name('users.password');
         Route::patch('users/{user}/block', [UserController::class, 'block'])->whereNumber('user')->name('users.block');

@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/features/preferences/ui/LocaleSwitcher";
 import { ThemeToggle } from "@/features/preferences/ui/ThemeToggle";
 import { routes } from "@/shared/config/site";
 import { getI18n } from "@/shared/i18n/server";
-import { formatPhone } from "@/shared/lib/format";
+import { formatPhone, formatWorkHours } from "@/shared/lib/format";
 import { Container, Logo } from "@/shared/ui";
 import { AccountAction } from "./AccountAction";
 import { CatalogMenu } from "./CatalogMenu";
@@ -20,7 +20,7 @@ import { NotificationBell } from "./NotificationBell";
  * Slim row below: site sections on the left, phone and working hours on the right.
  */
 export async function Header() {
-  const [settings, categories, { t }] = await Promise.all([getSettings(), getCategories(), getI18n()]);
+  const [settings, categories, { t, locale }] = await Promise.all([getSettings(), getCategories(), getI18n()]);
   const mainPhone = settings.phones[0];
 
   const sections = [
@@ -38,7 +38,7 @@ export async function Header() {
         <MobileMenu nav={[sections[0], { href: routes.catalog, label: t.nav.catalog }, ...sections.slice(1)]} phone={mainPhone} />
 
         <Link prefetch={false} href={routes.home} title={t.header.homeAria} className="shrink-0">
-          <Logo className="max-[359px]:[&>span:last-child]:hidden" />
+          <Logo city={locale === "en" ? "Dushanbe" : "Душанбе"} className="max-[359px]:[&>span:last-child]:hidden" />
         </Link>
 
         {/* On phones the catalog is in the ☰ menu, so the top bar fits 360 px. */}
@@ -91,7 +91,7 @@ export async function Header() {
             {settings.work_hours && (
               <span className="hidden items-center gap-1.5 lg:inline-flex">
                 <Clock className="size-3.5" />
-                {settings.work_hours}
+                {formatWorkHours(settings.work_hours, locale)}
               </span>
             )}
           </div>

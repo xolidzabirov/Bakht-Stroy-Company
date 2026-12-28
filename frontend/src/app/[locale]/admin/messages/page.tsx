@@ -7,7 +7,7 @@ import { userFetch } from "@/shared/api/session";
 import { routes } from "@/shared/config/site";
 import { getI18n } from "@/shared/i18n/server";
 import { cn } from "@/shared/lib/cn";
-import { formatPhone } from "@/shared/lib/format";
+import { formatPhone, SHOP_TIME_ZONE } from "@/shared/lib/format";
 import { Pagination } from "@/shared/ui/Pagination";
 import { EmptyState, PageHeader } from "@/widgets/admin-shell/ui/PageHeader";
 
@@ -25,7 +25,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
   const query = new URLSearchParams({ per_page: "20", ...(page ? { page } : {}) });
   const [{ t, locale }, messages] = await Promise.all([getI18n(), userFetch<Page>(`/admin/messages?${query}`)]);
   const m = t.admin.messages;
-  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE });
   const pageHref = (n: number) => `${routes.adminMessages}?page=${n}`;
 
   return (

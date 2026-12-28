@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Order\Enums\OrderStatus;
+use App\Modules\Order\Enums\PaymentStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\User\Models\User;
 
@@ -45,20 +46,21 @@ it('counts orders, revenue and top products', function () {
     };
 
     $make(OrderStatus::Completed, 500000, 1, 10);
+    Order::factory()->status(OrderStatus::Completed)->create(['payment_status' => PaymentStatus::Refunded, 'total' => 123000, 'subtotal' => 123000, 'created_at' => now()->subDays(1)]);
     $make(OrderStatus::New, 300000, 0, 5);
     $make(OrderStatus::Cancelled, 900000, 0, 50);
     $make(OrderStatus::Completed, 200000, 60, 4); // outside 30 days
 
     $this->withToken($this->token)->getJson('/api/v1/admin/stats')
         ->assertOk()
-        ->assertJsonPath('data.orders.total', 4)
-        ->assertJsonPath('data.orders.in_period', 3)
+        ->assertJsonPath('data.orders.total', 5)
+        ->assertJsonPath('data.orders.in_period', 4)
         ->assertJsonPath('data.orders.awaiting', 1)
         ->assertJsonPath('data.revenue', [
             'completed_all_time' => 700000,
             'completed_in_period' => 500000,
-            'orders_amount_in_period' => 800000,
-            'average_check' => 400000,
+            'orders_amount_in_period' => 923000,
+            'average_check' => 307666,
         ])
         ->assertJsonPath('data.top_products.0', ['product_id' => $cement->id, 'name' => 'Цемент', 'quantity' => 15, 'amount' => 800000])
         ->assertJsonPath('data.charts.29.orders', 1)

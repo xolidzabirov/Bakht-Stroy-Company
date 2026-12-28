@@ -11,7 +11,7 @@ import type { AdminOrder } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatMoney, formatPhone } from "@/shared/lib/format";
+import { formatMoney, formatPhone, SHOP_TIME_ZONE } from "@/shared/lib/format";
 import { PageHeader, Panel } from "@/widgets/admin-shell/ui/PageHeader";
 
 type Props = { params: Promise<{ number: string }> };
@@ -39,7 +39,7 @@ export default async function AdminOrderPage({ params }: Props) {
   const [user, { t, locale }, order] = await Promise.all([requireStaff(routes.adminOrder(number)), getI18n(), loadOrder(number)]);
   const o = t.admin.order;
   const money = (value: number) => formatMoney(value, locale);
-  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE });
   const phone = order.customer.phone.replace(/\D/g, "");
   const closed = ["completed", "cancelled"].includes(order.status.value);
   const address = order.address;
@@ -151,10 +151,15 @@ export default async function AdminOrderPage({ params }: Props) {
 
           <Panel title={o.payment}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <PaymentBadge status={order.payment_status} />
+              <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
               <span className="text-xs text-muted-foreground">{order.payment_method.label}</span>
             </div>
-            <OrderPaymentActions orderId={order.id} status={order.payment_status.value} closed={closed} />
+            {order.status.value === "cancelled" && order.payment_status.value === "paid" && (
+              <p className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs font-medium text-amber-800 dark:text-amber-300">
+                {o.refundNeeded}
+              </p>
+            )}
+            <OrderPaymentActions orderId={order.id} status={order.payment_status.value} orderStatus={order.status.value} closed={closed} />
           </Panel>
 
           <Panel title={o.customer}>

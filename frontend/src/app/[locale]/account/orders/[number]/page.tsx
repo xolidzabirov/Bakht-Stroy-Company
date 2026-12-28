@@ -11,7 +11,7 @@ import type { Order, OrderHistoryEntry } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatDate, formatMoney, formatPhone } from "@/shared/lib/format";
+import { formatDate, formatMoney, formatPhone, SHOP_TIME_ZONE } from "@/shared/lib/format";
 
 type Props = { params: Promise<{ number: string }> };
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AccountOrderPage({ params }: Props) {
   const { number } = await params;
   const { t, locale } = await getI18n();
-  const timeFormat = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
+  const timeFormat = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE });
 
   let order: Order & { history: OrderHistoryEntry[] };
   try {

@@ -5,7 +5,7 @@ import { getSettings } from "@/entities/settings/api/getSettings";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatPhone } from "@/shared/lib/format";
+import { formatPhone, formatWorkHours } from "@/shared/lib/format";
 import { Container, Logo } from "@/shared/ui";
 
 const socialLabels: Record<string, string> = {
@@ -23,7 +23,7 @@ const socialLabel = (key: string, url: string) =>
     : (socialLabels[key] ?? key);
 
 export async function Footer() {
-  const [settings, categories, { t }] = await Promise.all([getSettings(), getCategories(), getI18n()]);
+  const [settings, categories, { t, locale }] = await Promise.all([getSettings(), getCategories(), getI18n()]);
   const socials = Object.entries(settings.socials ?? {}).filter(
     (entry): entry is [string, string] => Boolean(entry[1]),
   );
@@ -33,7 +33,7 @@ export async function Footer() {
       <div className="h-1.5 bg-brand" />
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Logo inverted />
+          <Logo inverted city={locale === "en" ? "Dushanbe" : "Душанбе"} />
           <p className="mt-4 text-sm leading-relaxed text-white/60">
             {t.footer.description}
           </p>
@@ -129,7 +129,7 @@ export async function Footer() {
             {settings.work_hours && (
               <li className="flex gap-2">
                 <Clock className="mt-0.5 size-4 shrink-0 text-brand" />
-                {settings.work_hours}
+                {formatWorkHours(settings.work_hours, locale)}
               </li>
             )}
           </ul>

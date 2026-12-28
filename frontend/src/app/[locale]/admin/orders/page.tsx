@@ -9,7 +9,7 @@ import type { AdminOrder, Paginated } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatMoney, formatPhone } from "@/shared/lib/format";
+import { formatMoney, formatPhone, SHOP_TIME_ZONE } from "@/shared/lib/format";
 import { Pagination } from "@/shared/ui/Pagination";
 import { EmptyState, PageHeader } from "@/widgets/admin-shell/ui/PageHeader";
 
@@ -29,7 +29,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   const [{ t, locale }, orders] = await Promise.all([getI18n(), userFetch<Paginated<AdminOrder>>(`/admin/orders?per_page=20&${query}`)]);
   const o = t.admin.orders;
-  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const dateTime = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE });
   const pageHref = (page: number) => {
     const next = new URLSearchParams(query);
     next.set("page", String(page));
@@ -41,7 +41,9 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <PageHeader icon={Package} title={o.title} description={fmt(t.admin.common.total, { count: String(orders.meta.total) })} />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <SearchFilter placeholder={o.searchPlaceholder} />
+        <div className="w-full md:hidden">
+          <SearchFilter placeholder={o.searchPlaceholder} />
+        </div>
         <MoreFilters names={["status", "payment_status", "delivery_type", "date_from", "date_to"]}>
           <div className="w-full md:order-first md:mb-1">
             <TabFilter name="status" tabs={[{ value: null, label: t.admin.common.all }, ...Object.entries(o.statuses).map(([value, label]) => ({ value, label }))]} />

@@ -7,6 +7,7 @@ import { getToken } from "@/shared/api/session";
 import type { Address, Cart, ProductDetails } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { getI18n } from "@/shared/i18n/server";
+import { formatWorkHours } from "@/shared/lib/format";
 import { Container } from "@/shared/ui";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { CheckoutForm, type CheckoutLines } from "@/widgets/checkout/ui/CheckoutForm";
@@ -40,7 +41,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const { product, qty } = await searchParams;
   const here = product ? routes.buyNow(product, Number(qty) || 1) : routes.checkout;
   const user = await requireCustomer(here);
-  const [{ t }, token, settings] = await Promise.all([getI18n(), getToken(), getSettings()]);
+  const [{ t, locale }, token, settings] = await Promise.all([getI18n(), getToken(), getSettings()]);
   const [one, { data: addresses }] = await Promise.all([
     product ? oneProduct(product, qty) : null,
     apiFetch<{ data: Address[] }>("/me/addresses", { token, cache: "no-store" }),
@@ -60,7 +61,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
     <Container className="py-8">
       <Breadcrumbs items={[{ label: t.nav.home, href: routes.home }, one ? { label: lines.items[0].product?.name ?? "", href: routes.product(one.slug) } : { label: t.cart.title, href: routes.cart }, { label: t.checkout.title }]} />
       <h1 className="mt-5 text-3xl font-extrabold sm:text-4xl">{t.checkout.title}</h1>
-      <CheckoutForm cart={lines} buyNow={one ? { product_id: one.id, quantity: lines.items[0].quantity } : undefined} addresses={addresses} user={{ name: user.name, phone: user.phone }} delivery={settings.delivery ?? null} workHours={settings.work_hours} />
+      <CheckoutForm cart={lines} buyNow={one ? { product_id: one.id, quantity: lines.items[0].quantity } : undefined} addresses={addresses} user={{ name: user.name, phone: user.phone }} delivery={settings.delivery ?? null} workHours={settings.work_hours ? formatWorkHours(settings.work_hours, locale) : null} />
     </Container>
   );
 }

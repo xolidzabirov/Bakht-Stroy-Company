@@ -87,9 +87,12 @@ final class SaveNewsRequest extends FormRequest
     protected function passedValidation(): void
     {
         // A text that becomes empty after removing unsafe tags is not a text.
-        if ($this->has('body') && SafeHtml::toText(SafeHtml::clean($this->input('body'))) === ''
-            && ! str_contains(SafeHtml::clean($this->input('body')), '<img')) {
-            throw ValidationException::withMessages(['body' => 'Текст новости пустой.']);
+        if ($this->has('body')) {
+            $clean = SafeHtml::clean($this->input('body'));
+
+            if (SafeHtml::toText($clean) === '' && ! str_contains($clean, '<img')) {
+                throw ValidationException::withMessages(['body' => 'Текст новости пустой.']);
+            }
         }
     }
 

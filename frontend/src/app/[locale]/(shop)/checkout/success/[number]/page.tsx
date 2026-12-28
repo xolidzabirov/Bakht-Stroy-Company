@@ -9,7 +9,7 @@ import type { Order } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatWorkHours } from "@/shared/lib/format";
 import { Badge, ButtonLink, Container } from "@/shared/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,8 +61,8 @@ export default async function OrderPlacedPage({ params }: Props) {
         <div>
           <dt className="text-xs text-muted-foreground">{t.success.status}</dt>
           <dd className="mt-1 flex flex-wrap gap-1.5">
-            <Badge tone="dark">{order.status.label}</Badge>
-            <Badge tone="muted">{order.payment_status.label}</Badge>
+            <Badge tone="dark">{t.admin.orders.statuses[order.status.value] ?? order.status.label}</Badge>
+            <Badge tone="muted">{t.admin.orders.payments[order.payment_status.value] ?? order.payment_status.label}</Badge>
           </dd>
         </div>
       </dl>
@@ -70,11 +70,11 @@ export default async function OrderPlacedPage({ params }: Props) {
       <section className="mt-5 rounded-[var(--radius-card)] border-2 border-primary/50 bg-brand-soft p-6">
         <h2 className="flex items-center gap-2 text-lg font-extrabold">
           {method === "cash" ? <Banknote className="size-5" /> : method === "card_transfer" ? <CreditCard className="size-5" /> : <Building2 className="size-5" />}
-          {t.success.paymentTitle}: {order.payment_method.label}
+          {t.success.paymentTitle}: {t.checkout.payments[method]?.title ?? order.payment_method.label}
         </h2>
 
         {method === "cash" && (
-          <p className="mt-2">{fmt(t.success.cashText, { address: settings.address ?? "Душанбе, ул. Джабор Расулов", hours: settings.work_hours ?? "" })}</p>
+          <p className="mt-2">{fmt(t.success.cashText, { address: settings.address ?? (locale === "en" ? "Dushanbe, Jabor Rasulov st." : locale === "tg" ? "Душанбе, кӯчаи Ҷабор Расулов" : "Душанбе, ул. Джабор Расулов"), hours: formatWorkHours(settings.work_hours ?? "", locale) })}</p>
         )}
 
         {method === "card_transfer" && (

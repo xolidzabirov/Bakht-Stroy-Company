@@ -17,6 +17,8 @@ final class NewContactMessageNotification extends Notification implements Should
 {
     use Queueable;
 
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public readonly ContactMessage $message) {}
 
     /**

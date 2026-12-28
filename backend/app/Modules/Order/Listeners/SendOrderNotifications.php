@@ -28,7 +28,7 @@ final class SendOrderNotifications
             ->whereNull('blocked_at')
             ->get();
 
-        Notification::send($staff, new NewOrderForStaffNotification($event->order));
+        rescue(fn () => Notification::send($staff, new NewOrderForStaffNotification($event->order)));
     }
 
     public function statusChanged(OrderStatusChanged $event): void

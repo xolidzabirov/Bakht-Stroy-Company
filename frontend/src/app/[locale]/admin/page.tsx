@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Boxes, Clock, LayoutDashboard, Package, Users, Wallet } from "lucide-react";
 import { TabFilter } from "@/features/admin-filters/ui/Filters";
-import { requireStaff } from "@/shared/api/requireUser";
+import { isAdmin, requireStaff } from "@/shared/api/requireUser";
 import { userFetch } from "@/shared/api/session";
 import type { AdminProduct, AdminStats } from "@/shared/api/types";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, SHOP_TIME_ZONE } from "@/shared/lib/format";
 import { EmptyState, PageHeader, Panel } from "@/widgets/admin-shell/ui/PageHeader";
 import { ColumnChart } from "@/widgets/admin-dashboard/ui/ColumnChart";
 
@@ -30,7 +30,8 @@ const STATUS_BARS: Record<string, string> = {
 
 /** Numbers of the store: money, orders, customers, catalog; charts by day; what is running out. */
 export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  await requireStaff(routes.admin);
+  const user = await requireStaff(routes.admin);
+  const admin = isAdmin(user);
   const { period: requested } = await searchParams;
   const period = PERIODS.includes(requested as (typeof PERIODS)[number]) ? requested! : "30";
 
@@ -41,7 +42,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   ]);
   const d = t.admin.dashboard;
   const money = (value: number) => formatMoney(value, locale);
-  const dayLabel = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit" }).format(new Date(iso));
+  const dayLabel = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit", timeZone: SHOP_TIME_ZONE }).format(new Date(iso));
   const statusMax = Math.max(...stats.orders.by_status.map((s) => s.count), 1);
 
   // Each figure has its own tint, so the row reads at a glance; "awaiting" turns red while orders wait.
@@ -56,7 +57,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       tint: stats.orders.awaiting > 0 ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     },
     { icon: Wallet, label: d.averageCheck, value: money(stats.revenue.average_check), tint: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
-    { icon: Users, label: d.clients, value: String(stats.users.total), hint: fmt(d.today, { count: String(stats.users.new_today) }), href: routes.adminUsers, tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
+    { icon: Users, label: d.clients, value: String(stats.users.total), hint: fmt(d.today, { count: String(stats.users.new_today) }), href: admin ? routes.adminUsers : undefined, tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
   ];
 
   return (

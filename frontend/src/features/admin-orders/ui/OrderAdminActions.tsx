@@ -103,7 +103,7 @@ export function OrderStatusActions({ orderId, next, paid }: { orderId: number; n
 }
 
 /** Mark paid / refund / back to waiting — the payment status of the order. */
-export function OrderPaymentActions({ orderId, status, closed }: { orderId: number; status: string; closed: boolean }) {
+export function OrderPaymentActions({ orderId, status, orderStatus, closed }: { orderId: number; status: string; orderStatus: string; closed: boolean }) {
   const { t } = useAdminI18n();
   const o = t.admin.order;
   const router = useRouter();
@@ -122,10 +122,16 @@ export function OrderPaymentActions({ orderId, status, closed }: { orderId: numb
     }
   };
 
-  const options =
-    status === "pending" ? [{ value: "paid", label: o.markPaid, primary: true }] : status === "paid" ? [{ value: "refunded", label: o.markRefunded }, { value: "pending", label: o.markPending }] : [{ value: "pending", label: o.markPending }];
+  if (status === "refunded" || (closed && status !== "paid")) return null;
 
-  if (closed && status !== "paid") return null;
+  const options =
+    status === "pending"
+      ? [{ value: "paid", label: o.markPaid, primary: true }]
+      : closed
+        ? [{ value: "refunded", label: o.markRefunded }]
+        : orderStatus === "completed"
+          ? [{ value: "refunded", label: o.markRefunded }]
+          : [{ value: "refunded", label: o.markRefunded }, { value: "pending", label: o.markPending }];
 
   return (
     <div className="flex flex-wrap gap-2">

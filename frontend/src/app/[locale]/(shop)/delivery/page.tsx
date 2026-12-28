@@ -4,7 +4,7 @@ import { getSettings } from "@/entities/settings/api/getSettings";
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatWorkHours } from "@/shared/lib/format";
 import { mapLinks } from "@/shared/lib/maps";
 import { Container } from "@/shared/ui";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
@@ -95,7 +95,7 @@ export default async function DeliveryPage({ params }: Props) {
               {settings.work_hours && (
                 <li className="flex gap-3">
                   <Clock className="mt-0.5 size-5 shrink-0 text-brand" />
-                  {settings.work_hours}
+                  {formatWorkHours(settings.work_hours, locale)}
                 </li>
               )}
             </ul>

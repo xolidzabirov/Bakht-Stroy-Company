@@ -117,10 +117,34 @@ it('changes the payment status', function () {
     $order = Order::factory()->create();
 
     $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$order->id}/payment", ['payment_status' => 'paid'])
-        ->assertOk()->assertJsonPath('data.payment_status.value', 'paid');
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.value', 'paid')
+        ->assertJsonPath('data.history.0.comment', 'Оплата: Ожидает оплаты → Оплачен')
+        ->assertJsonPath('data.history.0.author.name', 'Админ Азиз');
 
     expect($order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
 
     $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$order->id}/payment", ['payment_status' => 'stolen'])
         ->assertUnprocessable();
+});
+
+it('rejects invalid payment status transitions', function () {
+    $cancelled = Order::factory()->status(OrderStatus::Cancelled)->create(['payment_status' => PaymentStatus::Pending]);
+    $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$cancelled->id}/payment", ['payment_status' => 'paid'])
+        ->assertConflict()
+        ->assertJsonPath('code', 'INVALID_PAYMENT_STATUS');
+
+    $completed = Order::factory()->status(OrderStatus::Completed)->create(['payment_status' => PaymentStatus::Paid]);
+    $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$completed->id}/payment", ['payment_status' => 'pending'])
+        ->assertConflict()
+        ->assertJsonPath('code', 'INVALID_PAYMENT_STATUS');
+
+    $refunded = Order::factory()->status(OrderStatus::Cancelled)->create(['payment_status' => PaymentStatus::Paid]);
+    $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$refunded->id}/payment", ['payment_status' => 'refunded'])
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.value', 'refunded');
+
+    $this->withToken($this->token)->patchJson("/api/v1/admin/orders/{$refunded->id}/payment", ['payment_status' => 'pending'])
+        ->assertConflict()
+        ->assertJsonPath('code', 'INVALID_PAYMENT_STATUS');
 });

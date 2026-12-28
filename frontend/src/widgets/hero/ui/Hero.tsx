@@ -36,7 +36,7 @@ export async function Hero({ banners, heroSlides, phone }: { banners: Banner[]; 
               <span className="size-1.5 rounded-full bg-brand" />
               {t.hero.badge}
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] sm:text-5xl xl:text-6xl">
+            <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.05] sm:text-5xl xl:text-6xl">
               {t.hero.titleStart}
               <span className="text-brand">{t.hero.titleAccent}</span>
             </h1>

@@ -10,6 +10,7 @@ use App\Modules\Cart\Exceptions\ProductUnavailableException;
 use App\Modules\Cart\Models\CartItem;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\User\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * All cart changes: add, set quantity, remove, clear.
@@ -21,21 +22,26 @@ final class ChangeCart
      */
     public function add(User $user, int $productId, int $quantity): CartItem
     {
-        $product = Product::query()->visible()->with('category')->find($productId);
+        return DB::transaction(function () use ($user, $productId, $quantity): CartItem {
+            // Serialize concurrent adds for the same user to avoid unique-key races on new cart rows.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
 
-        if ($product === null) {
-            throw new ProductUnavailableException;
-        }
+            $product = Product::query()->visible()->with('category')->find($productId);
 
-        $item = CartItem::query()->firstOrNew(['user_id' => $user->id, 'product_id' => $product->id]);
-        $newQuantity = ($item->exists ? $item->quantity : 0) + $quantity;
+            if ($product === null) {
+                throw new ProductUnavailableException;
+            }
 
-        $this->ensureCanOrder($product, $newQuantity);
+            $item = CartItem::query()->firstOrNew(['user_id' => $user->id, 'product_id' => $product->id]);
+            $newQuantity = ($item->exists ? $item->quantity : 0) + $quantity;
 
-        $item->quantity = $newQuantity;
-        $item->save();
+            $this->ensureCanOrder($product, $newQuantity);
 
-        return $item;
+            $item->quantity = $newQuantity;
+            $item->save();
+
+            return $item;
+        });
     }
 
     /**

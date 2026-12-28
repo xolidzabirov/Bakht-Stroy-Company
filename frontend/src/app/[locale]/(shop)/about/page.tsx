@@ -5,7 +5,7 @@ import { getProducts } from "@/entities/product/api/getProducts";
 import { getSettings } from "@/entities/settings/api/getSettings";
 import { routes, site } from "@/shared/config/site";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
-import { formatPhone } from "@/shared/lib/format";
+import { formatPhone, formatWorkHours } from "@/shared/lib/format";
 import { ButtonLink, Container } from "@/shared/ui";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AboutPage({ params }: Props) {
   await setLocaleFrom(params);
-  const [categories, products, settings, { t }] = await Promise.all([getCategories(), getProducts({ per_page: 1 }), getSettings(), getI18n()]);
+  const [categories, products, settings, { t, locale }] = await Promise.all([getCategories(), getProducts({ per_page: 1 }), getSettings(), getI18n()]);
   const productsTotal = products?.meta.total ?? 0;
 
   // Only numbers we can stand behind: the live catalog plus the delivery facts the company states everywhere.
@@ -109,7 +109,7 @@ export default async function AboutPage({ params }: Props) {
             {settings.work_hours && (
               <li className="flex gap-3">
                 <Clock className="mt-0.5 size-5 shrink-0 text-brand" />
-                {settings.work_hours}
+                {formatWorkHours(settings.work_hours, locale)}
               </li>
             )}
             {settings.phones[0] && (

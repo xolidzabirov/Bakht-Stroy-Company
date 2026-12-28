@@ -5,7 +5,7 @@ import { ContactForm } from "@/features/contact-form/ui/ContactForm";
 import { env } from "@/shared/config/env";
 import { routes, site } from "@/shared/config/site";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
-import { formatPhone } from "@/shared/lib/format";
+import { formatPhone, formatWorkHours } from "@/shared/lib/format";
 import { mapLinks } from "@/shared/lib/maps";
 import { Container } from "@/shared/ui";
 import { StoreMap } from "@/widgets/store-map/ui/StoreMap";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContactsPage({ params }: Props) {
   await setLocaleFrom(params);
-  const [settings, { t }] = await Promise.all([getSettings(), getI18n()]);
+  const [settings, { t, locale }] = await Promise.all([getSettings(), getI18n()]);
   const c = t.contacts;
   const maps = mapLinks(settings.address, settings.map);
   // Until the warehouses are listed in the admin panel, the map shows the point of the store itself.
@@ -122,7 +122,7 @@ export default async function ContactsPage({ params }: Props) {
                   <Clock className="mt-0.5 size-5 shrink-0 text-brand" />
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{c.hours}</p>
-                    <p className="mt-1 text-base font-semibold">{settings.work_hours}</p>
+                    <p className="mt-1 text-base font-semibold">{formatWorkHours(settings.work_hours, locale)}</p>
                   </div>
                 </li>
               )}
@@ -149,7 +149,7 @@ export default async function ContactsPage({ params }: Props) {
       </div>
 
       {points.length > 0 ? (
-        <StoreMap points={points} workHours={settings.work_hours} label={c.mapTitle} className="mt-4 h-[420px] sm:h-[560px]" />
+        <StoreMap points={points} workHours={settings.work_hours ? formatWorkHours(settings.work_hours, locale) : null} label={c.mapTitle} className="mt-4 h-[420px] sm:h-[560px]" />
       ) : maps && (
         <section className="mt-4 overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-muted">
           <iframe src={maps.embed} title={c.mapTitle} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="block h-[360px] w-full sm:h-[440px]" />

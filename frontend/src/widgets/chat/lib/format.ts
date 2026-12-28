@@ -1,16 +1,17 @@
 import type { Locale } from "@/shared/i18n/config";
 import type { Dictionary } from "@/shared/i18n/dictionaries";
 import { fmt } from "@/shared/i18n/format";
-import { formatDate } from "@/shared/lib/format";
+import { formatDate, SHOP_TIME_ZONE } from "@/shared/lib/format";
 
 const tag = (locale: Locale) => (locale === "en" ? "en-GB" : "ru-RU");
 
 /** "14:05" */
 export function chatTime(iso: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(tag(locale), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(tag(locale), { hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE }).format(new Date(iso));
 }
 
-const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+const dayFormatter = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: SHOP_TIME_ZONE });
+const dayKey = (date: Date) => dayFormatter.format(date);
 
 export function sameDay(a: string, b: string): boolean {
   return dayKey(new Date(a)) === dayKey(new Date(b));
@@ -20,7 +21,7 @@ export function sameDay(a: string, b: string): boolean {
 export function dayLabel(iso: string, locale: Locale, t: Dictionary["chat"]): string {
   const date = new Date(iso);
   const today = new Date();
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  const yesterday = new Date(today.getTime() - 86_400_000);
 
   if (dayKey(date) === dayKey(today)) return t.today;
   if (dayKey(date) === dayKey(yesterday)) return t.yesterday;
