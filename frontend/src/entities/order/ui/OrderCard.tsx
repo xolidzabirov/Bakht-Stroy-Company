@@ -25,7 +25,7 @@ export async function OrderCard({ order }: { order: OrderSummary }) {
         <span className="flex flex-wrap items-center gap-2">
           <b className="font-display text-lg">{order.number}</b>
           <OrderStatusBadge status={order.status} />
-          <PaymentBadge status={order.payment_status} />
+          <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span>{fmt(t.acc.orders.from, { date: formatDate(order.created_at, locale) })}</span>

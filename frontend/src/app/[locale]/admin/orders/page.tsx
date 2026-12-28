@@ -88,7 +88,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       <OrderStatusBadge status={order.status} />
                     </td>
                     <td className="px-4 py-3">
-                      <PaymentBadge status={order.payment_status} />
+                      {order.status.value === "cancelled" && order.payment_status.value !== "paid" ? (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ) : (
+                        <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
+                      )}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{o.deliveries[order.delivery_type.value] ?? order.delivery_type.label}</td>
                     <td className="px-4 py-3 text-right">
@@ -115,7 +119,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   </span>
                   <span className="mt-2.5 flex flex-wrap items-center gap-1.5">
                     <OrderStatusBadge status={order.status} />
-                    <PaymentBadge status={order.payment_status} />
+                    <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
                     <span className="ml-auto text-xs text-muted-foreground">{dateTime.format(new Date(order.created_at))}</span>
                   </span>
                 </Link>

@@ -8,7 +8,15 @@ import { formatMoney } from "@/shared/lib/format";
 type Point = { label: string; value: number };
 
 /** 0, 1, 2, 2.5, 5 × 10ⁿ — a clean top for the axis. */
-function niceMax(max: number): number {
+function niceMax(max: number, kind: "count" | "money"): number {
+  if (kind === "count") {
+    if (max <= 2) return 2;
+    const power = 10 ** Math.floor(Math.log10(max));
+    const step = [1, 2, 4, 5, 6, 8, 10].find((s) => s * power >= max && (s * power) % 2 === 0) ?? 10;
+    const candidate = step * power;
+    return candidate % 2 === 0 ? candidate : candidate + 1;
+  }
+
   if (max <= 0) return 1;
   const power = 10 ** Math.floor(Math.log10(max));
   const step = [1, 2, 2.5, 5, 10].find((s) => s * power >= max) ?? 10;
@@ -45,7 +53,7 @@ export function ColumnChart({
   const format = (value: number) => (kind === "money" ? formatMoney(value, locale) : String(value));
   const tick = (value: number) => compact(kind === "money" ? value / 100 : value, locale);
   const tableId = useId();
-  const max = niceMax(Math.max(...points.map((p) => p.value), 0));
+  const max = niceMax(Math.max(...points.map((p) => p.value), 0), kind);
   const ticks = [max, max / 2, 0];
   const total = points.reduce((sum, p) => sum + p.value, 0);
   const shown = active !== null ? points[active] : null;

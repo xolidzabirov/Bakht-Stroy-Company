@@ -137,7 +137,7 @@ export async function Footer() {
       </Container>
 
       <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-2 py-5 text-xs text-white/50 max-sm:pb-20 sm:flex-row sm:items-center sm:justify-between">
           <p>{fmt(t.footer.rights, { year: new Date().getFullYear() })}</p>
           <p>{t.footer.slogan}</p>
         </Container>

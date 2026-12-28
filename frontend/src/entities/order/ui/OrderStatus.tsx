@@ -19,8 +19,10 @@ export function OrderStatusBadge({ status, className }: { status: Order["status"
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold", tones[status.value] ?? "bg-muted", className)}>{status.label}</span>;
 }
 
-/** Payment status: waiting (yellow) or paid (green). */
-export function PaymentBadge({ status }: { status: Order["payment_status"] }) {
+/** Payment status: waiting (muted) or paid (green); omitted on unpaid cancelled orders. */
+export function PaymentBadge({ status, orderStatus }: { status: Order["payment_status"]; orderStatus?: string }) {
+  if (orderStatus === "cancelled" && status.value !== "paid") return null;
+
   return (
     <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold", status.value === "paid" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>
       {status.label}

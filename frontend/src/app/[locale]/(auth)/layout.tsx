@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BellRing, Heart, PackageCheck, Phone } from "lucide-react";
+import { LocaleSwitcher } from "@/features/preferences/ui/LocaleSwitcher";
+import { ThemeToggle } from "@/features/preferences/ui/ThemeToggle";
 import { routes, site } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
@@ -58,14 +60,18 @@ export default async function AuthLayout({ children, params }: Readonly<{ childr
       </aside>
 
       <main className="flex flex-col px-4 py-6 sm:px-8 lg:px-16">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <Link href={routes.home} className="lg:hidden">
             <Logo />
           </Link>
-          <Link href={routes.home} className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-4" />
-            {t.common.toSite}
-          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            <LocaleSwitcher />
+            <ThemeToggle />
+            <Link href={routes.home} className="ml-1 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="size-4" />
+              {t.common.toSite}
+            </Link>
+          </div>
         </div>
         <div className="mx-auto my-auto w-full max-w-md py-10">{children}</div>
       </main>

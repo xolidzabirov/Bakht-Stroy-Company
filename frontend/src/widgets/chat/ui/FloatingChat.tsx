@@ -61,7 +61,7 @@ export function FloatingChat() {
         aria-label={open ? t.chat.close : unread ? `${t.chat.open}: ${unread}` : t.chat.open}
         aria-expanded={open}
         className={cn(
-          "fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-brand text-ink shadow-xl ring-4 ring-brand/20 transition hover:scale-105 hover:bg-brand-hover active:scale-95",
+          "fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-brand text-ink shadow-xl ring-4 ring-brand/20 transition hover:scale-105 hover:bg-brand-hover active:scale-95 max-sm:bottom-3.5 max-sm:right-3.5 max-sm:size-12",
           open && "max-sm:hidden",
         )}
       >

@@ -21,12 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: fmt(t.acc.order.title, { number }), robots: { index: false } };
 }
 
-const timeFormat = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
-
 /** One order: progress, payment, items, receiving, history and actions. */
 export default async function AccountOrderPage({ params }: Props) {
   const { number } = await params;
   const { t, locale } = await getI18n();
+  const timeFormat = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
 
   let order: Order & { history: OrderHistoryEntry[] };
   try {
@@ -53,7 +52,7 @@ export default async function AccountOrderPage({ params }: Props) {
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {fmt(t.acc.orders.from, { date: formatDate(order.created_at, locale) })}
             <OrderStatusBadge status={order.status} />
-            <PaymentBadge status={order.payment_status} />
+            <PaymentBadge status={order.payment_status} orderStatus={order.status.value} />
           </p>
         </div>
         <OrderActions number={order.number} canCancel={order.can_cancel} />

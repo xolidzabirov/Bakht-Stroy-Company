@@ -50,7 +50,7 @@ export async function ProductCard({ product, action, favorite, priority = false 
             className="absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
           />
         )}
-        <div className="pointer-events-none absolute left-3 right-14 top-3 z-[2] flex flex-wrap items-center gap-1.5">
+        <div className={`pointer-events-none absolute left-2.5 right-2.5 z-[2] flex flex-wrap items-center gap-1.5 ${images.length > 1 ? "bottom-9" : "bottom-2.5"}`}>
           {product.is_featured && <Badge className="max-sm:px-1.5 max-sm:text-[11px]">{t.common.hit}</Badge>}
           {product.discount_percent ? <Badge tone="danger" className="bg-danger text-white max-sm:px-1.5 max-sm:text-[11px]">−{product.discount_percent}%</Badge> : null}
         </div>
