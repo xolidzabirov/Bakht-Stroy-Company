@@ -38,8 +38,17 @@
 		-Server
 	}
 
-	@websocket path /app /app/*
-	reverse_proxy @websocket reverb:8080
+	handle /_deploy/bitbucket {
+		rewrite * /bitbucket
+		reverse_proxy host.docker.internal:9001
+	}
 
-	reverse_proxy api:8080
+	@websocket path /app /app/*
+	handle @websocket {
+		reverse_proxy reverb:8080
+	}
+
+	handle {
+		reverse_proxy api:8080
+	}
 }
