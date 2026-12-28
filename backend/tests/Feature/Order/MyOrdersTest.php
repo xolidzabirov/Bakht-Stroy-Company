@@ -29,6 +29,7 @@ function placeOrder(object $test, int $quantity = 10): string
 
 it('lists only my orders, newest first, with status filter', function () {
     $first = placeOrder($this, 1);
+    $this->travel(61)->seconds();
     $second = placeOrder($this, 1);
     Order::factory()->create(); // someone else's
     app(ChangeOrderStatus::class)->handle(Order::query()->where('number', $first)->sole(), OrderStatus::Confirmed);

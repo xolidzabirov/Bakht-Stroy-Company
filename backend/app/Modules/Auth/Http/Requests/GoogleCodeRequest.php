@@ -21,7 +21,7 @@ final class GoogleCodeRequest extends FormRequest
              *
              * @example https://bakht-stroy-company.vercel.app/api/auth/google/callback
              */
-            'redirect_uri' => ['required', 'url', 'max:300'],
+            'redirect_uri' => ['required', 'url:http,https', 'max:300'],
             /**
              * Название устройства для списка сессий.
              *

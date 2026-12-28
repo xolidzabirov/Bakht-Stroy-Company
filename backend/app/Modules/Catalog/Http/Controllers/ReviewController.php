@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\Review;
 use App\Modules\Catalog\Support\ProductRating;
 use App\Modules\User\Models\User;
 use App\Shared\Http\Controllers\Controller;
+use App\Shared\Support\ActionCooldown;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -63,11 +64,19 @@ final class ReviewController extends Controller
     {
         $this->ensureVisible($product);
 
-        $review = $saveReview->handle($user, $product, $request->integer('rating'), trim($request->string('body')->toString()));
+        $save = function () use ($request, $product, $user, $saveReview): JsonResponse {
+            $review = $saveReview->handle($user, $product, $request->integer('rating'), trim($request->string('body')->toString()));
 
-        return ReviewResource::make($review->load('user'))
-            ->response()
-            ->setStatusCode($review->wasRecentlyCreated ? 201 : 200);
+            return ReviewResource::make($review->load('user'))
+                ->response()
+                ->setStatusCode($review->wasRecentlyCreated ? 201 : 200);
+        };
+
+        $isExisting = Review::query()->where('product_id', $product->id)->where('user_id', $user->id)->exists();
+
+        return $isExisting
+            ? $save()
+            : ActionCooldown::guardJson('reviews-create', ['user:'.$user->id], 60, $save);
     }
 
     private function ensureVisible(Product $product): void

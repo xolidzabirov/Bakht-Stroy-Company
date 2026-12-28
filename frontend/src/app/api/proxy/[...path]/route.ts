@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
-import { applyRenewal, callBackend, canRenew, clearSession, isRenewalDue, relay, renewSession, type Renewal, unavailable } from "@/shared/api/bff";
+import { applyRenewal, callBackend, canRenew, clearSession, isRenewalDue, rejectUntrustedOrigin, relay, renewSession, type Renewal, unavailable } from "@/shared/api/bff";
 import { SHOP_CACHE_TAG } from "@/shared/api/http";
 import { AUTH_COOKIE } from "@/shared/config/auth";
 
@@ -15,6 +15,9 @@ type Context = { params: Promise<{ path: string[] }> };
  * A token that has ended is replaced on the way, the request goes through and the visitor notices nothing.
  */
 async function handle(request: NextRequest, { params }: Context) {
+  const blocked = rejectUntrustedOrigin(request);
+  if (blocked) return blocked;
+
   const { path } = await params;
   const target = `/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
   // Raw bytes, so photos and documents reach Laravel intact.

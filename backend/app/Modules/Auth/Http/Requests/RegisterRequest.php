@@ -29,9 +29,9 @@ final class RegisterRequest extends FormRequest
              */
             'registration_token' => ['required', 'string', 'max:2000'],
             /** @example Фирдавс */
-            'first_name' => ['required', 'string', 'min:2', 'max:50'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/\p{L}/u'],
             /** @example Рахимов */
-            'last_name' => ['required', 'string', 'min:2', 'max:50'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/\p{L}/u'],
             /**
              * Таджикский номер: по нему менеджер связывается по заказам.
              *
@@ -60,7 +60,11 @@ final class RegisterRequest extends FormRequest
      */
     public function messages(): array
     {
-        return RegistrationPhone::messages();
+        return [
+            ...RegistrationPhone::messages(),
+            'first_name.regex' => 'Имя должно содержать буквы.',
+            'last_name.regex' => 'Фамилия должна содержать буквы.',
+        ];
     }
 
     /**

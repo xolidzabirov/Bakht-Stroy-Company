@@ -75,7 +75,7 @@ final class PlaceOrderRequest extends FormRequest
             /** Адрес доставки — обязателен при delivery_type=delivery, если не передан address_id. */
             'address' => [$addressRequired, 'nullable', 'array'],
             /** @example Душанбе */
-            'address.city' => [$addressRequired, 'nullable', 'string', 'max:100'],
+            'address.city' => [$addressRequired, 'nullable', 'string', 'min:2', 'max:100'],
             /** @example ул. Амира Темура */
             'address.street' => [$addressRequired, 'nullable', 'string', 'max:200'],
             /** @example 15 */

@@ -25,8 +25,8 @@ final class ChatServiceProvider extends ModuleServiceProvider
             ChatMessage::class => ChatMediaPathGenerator::class,
         ]]);
 
-        // A person types quickly, but not 30 messages a minute.
-        RateLimiter::for('chat-send', fn (Request $request) => Limit::perMinute(30)
+        // A person types quickly, but not more than 20 messages a minute.
+        RateLimiter::for('chat-send', fn (Request $request) => Limit::perMinute(20)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

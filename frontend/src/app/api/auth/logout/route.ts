@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { callBackend, clearSession, isRenewalDue, publicUrl, renewSession } from "@/shared/api/bff";
+import { callBackend, clearSession, isRenewalDue, publicUrl, rejectUntrustedOrigin, renewSession } from "@/shared/api/bff";
 import { AUTH_COOKIE, safeNext } from "@/shared/config/auth";
 
 /**
@@ -7,6 +7,9 @@ import { AUTH_COOKIE, safeNext } from "@/shared/config/auth";
  * The cookies are cleared even if the API does not answer.
  */
 export async function POST(request: NextRequest) {
+  const blocked = rejectUntrustedOrigin(request);
+  if (blocked) return blocked;
+
   // An ended token cannot sign out, and the session behind it would stay alive: renew it first.
   const renewal = isRenewalDue(request) ? await renewSession(request) : null;
   const token = renewal?.status === "renewed" ? renewal.data.token : undefined;

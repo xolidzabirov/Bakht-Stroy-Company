@@ -22,10 +22,12 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('google', [GoogleAuthController::class, 'signIn'])->name('google');
     });
 
-    Route::middleware('throttle:password-reset')->group(function () {
-        Route::post('forgot-password', [PasswordResetController::class, 'forgot'])->name('password.forgot');
-        Route::post('reset-password', [PasswordResetController::class, 'reset'])->name('password.reset');
-    });
+    Route::post('forgot-password', [PasswordResetController::class, 'forgot'])
+        ->middleware(['throttle:password-reset-request', 'cooldown:forgot-password,60,email'])
+        ->name('password.forgot');
+    Route::post('reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:password-reset-confirm')
+        ->name('password.reset');
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');

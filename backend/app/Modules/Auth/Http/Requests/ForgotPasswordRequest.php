@@ -9,6 +9,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ForgotPasswordRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => EmailRules::normalize($this->input('email'))]);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -16,7 +21,7 @@ final class ForgotPasswordRequest extends FormRequest
     {
         return [
             /** @example client@gmail.com */
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
         ];
     }
 }

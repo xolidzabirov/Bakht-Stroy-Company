@@ -67,6 +67,8 @@ it('makes delivery free from the threshold and for pickup', function () {
 
     checkout($this)->assertCreated()->assertJsonPath('data.delivery_price', 0);
 
+    $this->travel(61)->seconds();
+
     fillCart($this->user, [[$this->cement, 1]]);
     checkout($this, ['delivery_type' => 'pickup', 'address' => null])
         ->assertCreated()

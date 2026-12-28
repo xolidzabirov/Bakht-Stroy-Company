@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Content\Http\Requests;
 
+use App\Modules\Auth\Http\Requests\EmailRules;
 use App\Shared\Rules\ValidPhone;
 use App\Shared\Support\Phone;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -15,9 +16,13 @@ final class ContactRequest extends FormRequest
     {
         $this->attributes->set('raw_phone', $this->input('phone'));
 
+        $updates = ['email' => EmailRules::normalize($this->input('email'))];
+
         if (is_string($this->input('phone'))) {
-            $this->merge(['phone' => Phone::normalize($this->input('phone'))]);
+            $updates['phone'] = Phone::normalize($this->input('phone'));
         }
+
+        $this->merge($updates);
     }
 
     /**
@@ -27,10 +32,10 @@ final class ContactRequest extends FormRequest
     {
         return [
             /** @example Сардор */
-            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/\p{L}/u'],
             /** @example +992931234567 */
             'phone' => ['required', 'string', new ValidPhone($this->attributes->get('raw_phone'))],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'string', 'email:rfc', 'max:255'],
             /** @example Сколько будет стоить доставка 5 тонн щебня в Чирчик? */
             'message' => ['required', 'string', 'min:5', 'max:3000'],
         ];
@@ -41,7 +46,7 @@ final class ContactRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [];
+        return ['name.regex' => 'Укажите настоящее имя буквами.'];
     }
 
     /**

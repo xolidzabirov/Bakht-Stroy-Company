@@ -1,11 +1,22 @@
-# HTTPS certificates from Let's Encrypt are issued and renewed automatically.
 {
 	email {$ACME_EMAIL}
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
 }
 
 # The shop (Next.js)
 {$SITE_DOMAIN} {
 	encode zstd gzip
+	import security_headers
 	reverse_proxy web:3000
 }
 
@@ -14,6 +25,15 @@
 	encode zstd gzip
 	request_body {
 		max_size 60MB
+	}
+
+	header {
+		>Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		>X-Content-Type-Options "nosniff"
+		>X-Frame-Options "DENY"
+		>Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
 	}
 
 	@websocket path /app /app/*

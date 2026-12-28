@@ -27,9 +27,9 @@ final class SaveAddressRequest extends FormRequest
              */
             'title' => ['sometimes', 'nullable', 'string', 'max:50'],
             /** @example Душанбе */
-            'city' => [$required, 'string', 'max:100'],
+            'city' => [$required, 'string', 'min:2', 'max:100'],
             /** @example ул. Бунёдкор */
-            'street' => [$required, 'string', 'max:200'],
+            'street' => [$required, 'string', 'min:2', 'max:200'],
             /** @example 12А */
             'house' => [$required, 'string', 'max:20'],
             /** @example 45 */

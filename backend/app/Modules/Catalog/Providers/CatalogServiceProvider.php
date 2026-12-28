@@ -18,8 +18,11 @@ final class CatalogServiceProvider extends ModuleServiceProvider
 {
     protected function bootModule(): void
     {
-        // A customer can comment on many products, but not flood them.
-        RateLimiter::for('reviews', fn (Request $request) => Limit::perHour(20)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        // A customer can edit their review right away, but not flood many reviews in one minute.
+        RateLimiter::for('reviews', fn (Request $request): array => [
+            Limit::perMinute(3)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())),
+            Limit::perHour(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())),
+        ]);
 
         // The cached category tree shows names, images and product counts: drop it on any change.
         foreach ([Category::class, Product::class] as $model) {

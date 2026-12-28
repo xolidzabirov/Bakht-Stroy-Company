@@ -4,8 +4,10 @@ use App\Modules\User\Http\Middleware\EnsureUserIsActive;
 use App\Modules\User\Http\Middleware\EnsureUserIsCustomer;
 use App\Shared\Exceptions\ApiExceptionRenderer;
 use App\Shared\Http\Middleware\CachePublicResponse;
+use App\Shared\Http\Middleware\EnforceSuccessCooldown;
 use App\Shared\Http\Middleware\JsonApi;
 use App\Shared\Http\Middleware\RequestContext;
+use App\Shared\Http\Middleware\SanitizeInput;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,11 +32,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: $trustedProxies === '*' ? '*' : array_values(array_filter(explode(',', $trustedProxies))));
 
         // Overall limit for every API route (per user or IP), see AppServiceProvider.
-        $middleware->api(append: ['throttle:api']);
+        $middleware->api(prepend: [SanitizeInput::class], append: ['throttle:api']);
 
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'cache.public' => CachePublicResponse::class,
+            'cooldown' => EnforceSuccessCooldown::class,
             'customer' => EnsureUserIsCustomer::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

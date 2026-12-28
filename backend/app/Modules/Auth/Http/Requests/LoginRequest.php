@@ -10,6 +10,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class LoginRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => EmailRules::normalize($this->input('email'))]);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -17,9 +22,9 @@ final class LoginRequest extends FormRequest
     {
         return [
             /** @example admin@gmail.com */
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
             /** @example password */
-            'password' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:128'],
             /**
              * Название устройства для списка сессий.
              *

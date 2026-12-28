@@ -48,15 +48,12 @@ final class ChangeEmail
             throw ValidationException::withMessages(['password' => 'Неверный пароль.']);
         }
 
-        $codes = VerificationCodes::emailOwnership();
+        DB::transaction(function () use ($user, $newEmail, $code): void {
+            if (! VerificationCodes::emailOwnership()->consume($newEmail, $code)) {
+                throw new InvalidVerificationCodeException;
+            }
 
-        if (! $codes->check($newEmail, $code)) {
-            throw new InvalidVerificationCodeException;
-        }
-
-        DB::transaction(function () use ($user, $newEmail, $codes): void {
             $user->forceFill(['email' => $newEmail, 'email_verified_at' => now()])->save();
-            $codes->forget($newEmail);
         });
 
         return $user;

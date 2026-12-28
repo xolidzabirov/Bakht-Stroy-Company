@@ -92,7 +92,14 @@ function setSessionCookies(response: NextResponse, data: AuthData, remember: boo
  * the body keeps only the user.
  */
 export function withSession(payload: AuthPayload, remember = true, status = 200): NextResponse {
-  return setSessionCookies(NextResponse.json({ data: { user: payload.data.user } }, { status }), payload.data, remember);
+  return setSessionCookies(
+    NextResponse.json(
+      { data: { user: payload.data.user } },
+      { status, headers: { "Cache-Control": "no-store, private", Pragma: "no-cache" } },
+    ),
+    payload.data,
+    remember,
+  );
 }
 
 export function clearSession(response: NextResponse): NextResponse {
@@ -100,6 +107,8 @@ export function clearSession(response: NextResponse): NextResponse {
   response.cookies.delete(REFRESH_COOKIE);
   response.cookies.delete(USER_COOKIE);
   response.cookies.delete(MANAGER_COOKIE);
+  response.headers.set("Cache-Control", "no-store, private");
+  response.headers.set("Pragma", "no-cache");
 
   return response;
 }
@@ -159,7 +168,11 @@ async function askForNewTokens(request: NextRequest, refresh: { remember: boolea
 
 /** New cookies after a renewal, none after a session that has ended; an unanswered renewal changes nothing. */
 export function applyRenewal<T extends NextResponse>(response: T, renewal: Renewal | null): T {
-  if (renewal?.status === "renewed") setSessionCookies(response, renewal.data, renewal.remember);
+  if (renewal?.status === "renewed") {
+    setSessionCookies(response, renewal.data, renewal.remember);
+    response.headers.set("Cache-Control", "no-store, private");
+    response.headers.set("Pragma", "no-cache");
+  }
   if (renewal?.status === "rejected") clearSession(response);
 
   return response;
@@ -193,19 +206,59 @@ export function googleRedirectUri(request: NextRequest): string {
   return `${publicOrigin(request)}/api/auth/google/callback`;
 }
 
-/** Passes the Laravel answer to the browser as is (status, JSON error format). */
+/** Passes the Laravel answer to the browser without proxy/shared caching (private session responses). */
 export async function relay(upstream: Response): Promise<NextResponse> {
-  if (upstream.status === 204) return new NextResponse(null, { status: 204 });
+  const retryAfter = upstream.headers.get("retry-after");
+  const baseHeaders: Record<string, string> = {
+    "Cache-Control": "no-store, private",
+    Pragma: "no-cache",
+    ...(retryAfter ? { "Retry-After": retryAfter } : {}),
+  };
+
+  if (upstream.status === 204) return new NextResponse(null, { status: 204, headers: baseHeaders });
 
   const body = await upstream.text();
 
   return new NextResponse(body, {
     status: upstream.status,
-    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
+    headers: {
+      ...baseHeaders,
+      "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+    },
   });
+}
+
+/**
+ * Defense-in-depth CSRF check on browser-originated mutations: blocks cross-site Sec-Fetch-Site
+ * and Origin mismatches against the public host while allowing server/CLI requests without Origin.
+ */
+export function rejectUntrustedOrigin(request: NextRequest): NextResponse | null {
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return null;
+
+  const noCache = { "Cache-Control": "no-store, private" };
+  const forbidden = () => NextResponse.json({ message: "Недопустимый источник запроса.", code: "FORBIDDEN" }, { status: 403, headers: noCache });
+
+  if (request.headers.get("sec-fetch-site") === "cross-site") return forbidden();
+
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const expectedHosts = new Set([new URL(publicOrigin(request)).host.toLowerCase()]);
+    const hostHeader = request.headers.get("host")?.trim().toLowerCase();
+    if (hostHeader) expectedHosts.add(hostHeader);
+
+    return expectedHosts.has(originHost) ? null : forbidden();
+  } catch {
+    return forbidden();
+  }
 }
 
 /** When the API is down — the same error format as Laravel. */
 export function unavailable(): NextResponse {
-  return NextResponse.json({ message: "Сервер временно недоступен. Попробуйте через минуту.", code: "SERVICE_UNAVAILABLE" }, { status: 503 });
+  return NextResponse.json(
+    { message: "Сервер временно недоступен. Попробуйте через минуту.", code: "SERVICE_UNAVAILABLE" },
+    { status: 503, headers: { "Cache-Control": "no-store, private" } },
+  );
 }

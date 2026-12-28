@@ -32,7 +32,7 @@ final class UpdateProfileRequest extends FormRequest
     {
         return [
             /** @example Халид */
-            'name' => ['sometimes', 'string', 'min:2', 'max:100'],
+            'name' => ['sometimes', 'string', 'min:2', 'max:100', 'regex:/\p{L}/u'],
             /**
              * Телефон с кодом страны (+992 93 123 45 67); null — убрать. Один номер — один аккаунт.
              *
@@ -53,6 +53,7 @@ final class UpdateProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.regex' => 'Имя должно содержать буквы.',
             'phone.unique' => 'Этот номер телефона уже привязан к другому аккаунту.',
         ];
     }

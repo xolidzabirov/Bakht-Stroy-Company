@@ -25,7 +25,7 @@ final class MiddlewareErrorsExtension extends OperationExtension
         $middleware = collect($routeInfo->route->gatherMiddleware())->filter(fn ($m) => is_string($m));
 
         $exceptions = array_filter([
-            $middleware->contains(fn (string $m) => Str::startsWith($m, 'throttle')) ? ThrottleRequestsException::class : null,
+            $middleware->contains(fn (string $m) => Str::startsWith($m, ['throttle', 'cooldown'])) ? ThrottleRequestsException::class : null,
             $middleware->contains(fn (string $m) => Str::startsWith($m, ['role:', 'permission:'])) ? AccessDeniedHttpException::class : null,
         ]);
 

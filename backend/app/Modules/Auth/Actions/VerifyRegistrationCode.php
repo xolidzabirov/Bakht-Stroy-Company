@@ -18,13 +18,9 @@ final class VerifyRegistrationCode
      */
     public function handle(string $email, string $code): string
     {
-        $codes = VerificationCodes::emailOwnership();
-
-        if (! $codes->check($email, $code)) {
+        if (! VerificationCodes::emailOwnership()->consume($email, $code)) {
             throw new InvalidVerificationCodeException;
         }
-
-        $codes->forget($email);
 
         return RegistrationTicket::issue($email);
     }

@@ -11,6 +11,11 @@ use Illuminate\Validation\Rules\Password;
 
 final class ResetPasswordRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => EmailRules::normalize($this->input('email'))]);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -18,7 +23,7 @@ final class ResetPasswordRequest extends FormRequest
     {
         return [
             /** @example client@gmail.com */
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
             /**
              * 6-значный код из письма.
              *

@@ -101,6 +101,7 @@ it('remembers the account of a logged-in sender', function () {
 it('limits contact messages to 5 per hour', function () {
     foreach (range(1, 5) as $i) {
         $this->postJson('/api/v1/contact', ['name' => 'Спамер', 'phone' => '+998901234567', 'message' => "Сообщение {$i}"])->assertCreated();
+        $this->travel(61)->seconds();
     }
 
     $this->postJson('/api/v1/contact', ['name' => 'Спамер', 'phone' => '+998901234567', 'message' => 'Ещё одно'])->assertTooManyRequests();

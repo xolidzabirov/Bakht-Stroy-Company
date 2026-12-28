@@ -17,16 +17,18 @@ final class ResetPassword
     public function handle(string $email, string $code, string $password): void
     {
         $user = User::query()->byEmail($email)->first();
-        $codes = VerificationCodes::passwordReset();
 
-        if ($user === null || $user->isBlocked() || ! $codes->check($user->email, $code)) {
+        if ($user === null || $user->isBlocked()) {
             throw new InvalidResetCodeException;
         }
 
-        DB::transaction(function () use ($user, $password, $codes): void {
+        DB::transaction(function () use ($user, $code, $password): void {
+            if (! VerificationCodes::passwordReset()->consume($user->email, $code)) {
+                throw new InvalidResetCodeException;
+            }
+
             $user->forceFill(['password' => $password])->save();
             $user->tokens()->delete();
-            $codes->forget($user->email);
         });
     }
 }

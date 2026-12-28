@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { callBackend, deviceName, relay, unavailable, withSession } from "@/shared/api/bff";
+import { callBackend, deviceName, rejectUntrustedOrigin, relay, unavailable, withSession } from "@/shared/api/bff";
 
 /**
  * POST /api/auth/register — last step of the wizard:
@@ -7,6 +7,9 @@ import { callBackend, deviceName, relay, unavailable, withSession } from "@/shar
  * → account created and signed in right away (token in the httpOnly cookie).
  */
 export async function POST(request: NextRequest) {
+  const blocked = rejectUntrustedOrigin(request);
+  if (blocked) return blocked;
+
   const input = await request.json().catch(() => ({}));
 
   try {

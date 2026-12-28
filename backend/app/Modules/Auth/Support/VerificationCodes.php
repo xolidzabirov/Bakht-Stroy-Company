@@ -74,26 +74,56 @@ final class VerificationCodes
     }
 
     /**
-     * Checks the code; a wrong code counts as an attempt.
+     * Atomically verifies and consumes the code inside a row-locked transaction so parallel
+     * attempts cannot exceed max_attempts or reuse one code twice. Wrong codes increment attempts.
+     */
+    public function consume(string $key, string $code): bool
+    {
+        return (bool) DB::transaction(function () use ($key, $code): bool {
+            /** @var object{token: string, attempts: int, created_at: string}|null $row */
+            $row = $this->query($key)->lockForUpdate()->first();
+
+            if ($row === null
+                || Carbon::parse($row->created_at)->addMinutes(self::ttlMinutes())->isPast()
+                || $row->attempts >= (int) config('shop.verification_codes.max_attempts')) {
+                return false;
+            }
+
+            if (! Hash::check($code, $row->token)) {
+                $this->query($key)->increment('attempts');
+
+                return false;
+            }
+
+            $this->query($key)->delete();
+
+            return true;
+        });
+    }
+
+    /**
+     * Checks the code without deleting it yet (prefers consume() for atomic single-use).
      */
     public function check(string $key, string $code): bool
     {
-        /** @var object{token: string, attempts: int, created_at: string}|null $row */
-        $row = $this->query($key)->first();
+        return (bool) DB::transaction(function () use ($key, $code): bool {
+            /** @var object{token: string, attempts: int, created_at: string}|null $row */
+            $row = $this->query($key)->lockForUpdate()->first();
 
-        if ($row === null
-            || Carbon::parse($row->created_at)->addMinutes(self::ttlMinutes())->isPast()
-            || $row->attempts >= (int) config('shop.verification_codes.max_attempts')) {
-            return false;
-        }
+            if ($row === null
+                || Carbon::parse($row->created_at)->addMinutes(self::ttlMinutes())->isPast()
+                || $row->attempts >= (int) config('shop.verification_codes.max_attempts')) {
+                return false;
+            }
 
-        if (! Hash::check($code, $row->token)) {
-            $this->query($key)->increment('attempts');
+            if (! Hash::check($code, $row->token)) {
+                $this->query($key)->increment('attempts');
 
-            return false;
-        }
+                return false;
+            }
 
-        return true;
+            return true;
+        });
     }
 
     public function forget(string $key): void

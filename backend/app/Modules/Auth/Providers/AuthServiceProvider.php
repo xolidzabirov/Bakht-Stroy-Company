@@ -43,19 +43,27 @@ final class AuthServiceProvider extends ModuleServiceProvider
             $this->commands([PollTelegram::class, SetTelegramWebhook::class]);
         }
 
-        // Brute-force protection: 5 login attempts per minute for one email from one IP.
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
+        // Brute-force & password-spraying protection: 5/min per email+IP, 15/min per IP, 15/10min per email.
+        RateLimiter::for('login', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ip = (string) $request->ip();
+
+            return [
+                Limit::perMinute(5)->by($email.'|'.$ip),
+                Limit::perMinute(15)->by('login-ip|'.$ip),
+                Limit::perMinutes(10, 15)->by('login-email|'.$email),
+            ];
+        });
 
         // Every open tab of a visitor may renew at the same moment, and a shop can have many people behind one address.
         RateLimiter::for('refresh-token', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
 
-        RateLimiter::for('google-sign-in', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('google-sign-in', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
 
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
 
         // Is this number free? Answers about registered numbers, so not too often.
-        RateLimiter::for('register-phone', fn (Request $request) => Limit::perMinutes(10, 20)->by($request->ip()));
+        RateLimiter::for('register-phone', fn (Request $request) => Limit::perMinutes(10, 15)->by($request->ip()));
 
         // Emails with codes: at most 10 per hour from one IP and 5 per hour for one address
         // (plus 1 per minute per address in the action).
@@ -64,13 +72,28 @@ final class AuthServiceProvider extends ModuleServiceProvider
             Limit::perHour(5)->by('email|'.Str::lower(trim((string) $request->input('email')))),
         ]);
 
-        // Checking a code: 10 tries per 10 minutes per IP (each code allows only a few wrong tries anyway).
-        RateLimiter::for('register-verify', fn (Request $request) => Limit::perMinutes(10, 10)->by($request->ip()));
+        // Checking a code: 10 tries per 10 minutes per IP and 6 per email (stops distributed guessing).
+        RateLimiter::for('register-verify', fn (Request $request) => [
+            Limit::perMinutes(10, 10)->by($request->ip()),
+            Limit::perMinutes(10, 6)->by('verify-email|'.Str::lower(trim((string) $request->input('email')))),
+        ]);
 
-        // Email codes for the email change in the account.
-        RateLimiter::for('email-code', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
+        // Email codes for the email change in the account (plus 60s per-user cooldown on success).
+        RateLimiter::for('email-code', fn (Request $request) => Limit::perHour(10)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
-        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(3)
-            ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('password-reset-request', fn (Request $request) => [
+            Limit::perMinute(5)->by('reset-req-ip|'.$request->ip()),
+            Limit::perHour(10)->by('reset-req-hour|'.$request->ip()),
+        ]);
+
+        RateLimiter::for('password-reset-confirm', fn (Request $request) => [
+            Limit::perMinutes(10, 10)->by('reset-confirm-ip|'.$request->ip()),
+            Limit::perMinutes(10, 6)->by('reset-confirm-email|'.Str::lower(trim((string) $request->input('email')))),
+        ]);
+
+        // Write guard for account, cart, favorites and order actions.
+        RateLimiter::for('write', fn (Request $request) => Limit::perMinute(45)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

@@ -11,10 +11,13 @@ final class CodeRecentlySentException extends DomainException
 {
     public function __construct(int $seconds = 60)
     {
+        $wait = max(1, $seconds);
+
         parent::__construct(
-            "Код уже отправлен. Новый код можно запросить через {$seconds} сек.",
+            "Код уже отправлен. Новый код можно запросить через {$wait} сек.",
             'CODE_RECENTLY_SENT',
             Response::HTTP_TOO_MANY_REQUESTS,
+            headers: ['Retry-After' => (string) $wait],
         );
     }
 }

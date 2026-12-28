@@ -41,7 +41,7 @@ final class ApiExceptionRenderer
     private static function render(Throwable $e): ?JsonResponse
     {
         return match (true) {
-            $e instanceof DomainException => self::json($e->getMessage(), $e->errorCode, $e->status, details: $e->details),
+            $e instanceof DomainException => self::json($e->getMessage(), $e->errorCode, $e->status, details: $e->details, headers: $e->headers),
             $e instanceof ValidationException => self::json(
                 __('Переданные данные некорректны.'),
                 'VALIDATION_ERROR',
