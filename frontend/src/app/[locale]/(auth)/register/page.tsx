@@ -18,7 +18,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   return (
     <RegisterWizard
       next={target}
-      firstStepExtra={settings.auth?.google ? <SocialButtons or={t.auth.or} next={target} googleLabel={t.auth.googleRegister} /> : undefined}
+      firstStepExtra={settings.auth?.google ? <SocialButtons or={t.auth.or} next={target} googleLabel={t.auth.googleRegister} appleLabel={t.auth.appleRegister} appleSoon={t.auth.appleSoon} /> : undefined}
     />
   );
 }

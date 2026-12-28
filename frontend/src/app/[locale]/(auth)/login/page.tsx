@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: Props) {
         <LoginForm
           next={target}
           notice={reset ? t.auth.passwordChanged : undefined}
-          social={settings.auth?.google ? <SocialButtons or={t.auth.or} next={target} googleLabel={t.auth.googleLogin} /> : undefined}
+          social={settings.auth?.google ? <SocialButtons or={t.auth.or} next={target} googleLabel={t.auth.googleLogin} appleLabel={t.auth.appleLogin} appleSoon={t.auth.appleSoon} /> : undefined}
         />
       </div>
     </>
