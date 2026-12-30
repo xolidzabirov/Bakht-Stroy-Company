@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,6 +16,10 @@ import { Logo } from "@/shared/ui";
 import { SkipLink } from "@/shared/ui/SkipLink";
 import { AccountNav } from "@/widgets/account-shell/ui/AccountNav";
 import { AccountShellSkeleton } from "@/widgets/page-skeletons/ui/AccountSkeletons";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Personal account: its own layout without the site header and footer — a side menu on desktop,

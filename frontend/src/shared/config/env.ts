@@ -14,3 +14,14 @@ export const env = {
     scheme: process.env.NEXT_PUBLIC_REVERB_SCHEME ?? "http",
   },
 } as const;
+
+/** Only public production domains are indexed by search engines (blocks staging sslip.io and localhost duplicates). */
+export function isIndexableSite(): boolean {
+  try {
+    const hostname = new URL(env.siteUrl).hostname.toLowerCase();
+
+    return hostname !== "localhost" && hostname !== "127.0.0.1" && !hostname.endsWith(".sslip.io");
+  } catch {
+    return false;
+  }
+}

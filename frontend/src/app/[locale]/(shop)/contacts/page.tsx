@@ -7,6 +7,7 @@ import { routes, site } from "@/shared/config/site";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
 import { formatPhone, formatWorkHours } from "@/shared/lib/format";
 import { mapLinks } from "@/shared/lib/maps";
+import { absoluteUrl, safeJsonLd } from "@/shared/lib/seo";
 import { Container } from "@/shared/ui";
 import { StoreMap } from "@/widgets/store-map/ui/StoreMap";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
@@ -46,9 +47,14 @@ export default async function ContactsPage({ params }: Props) {
     "@type": "HardwareStore",
     name: settings.name || site.name,
     url: env.siteUrl,
-    image: `${env.siteUrl}/icon.png`,
+    image: absoluteUrl("/icon.png"),
+    logo: absoluteUrl("/icon.png"),
     telephone: settings.phones[0],
     email: settings.email ?? undefined,
+    areaServed: [
+      { "@type": "City", name: "Душанбе" },
+      { "@type": "Country", name: "Таджикистан" },
+    ],
     address: settings.address ? { "@type": "PostalAddress", streetAddress: settings.address, addressLocality: "Душанбе", addressCountry: "TJ" } : undefined,
     geo: settings.map?.lat != null && settings.map?.lng != null ? { "@type": "GeoCoordinates", latitude: settings.map.lat, longitude: settings.map.lng } : undefined,
     sameAs: socials.map(([, url]) => url),
@@ -156,7 +162,7 @@ export default async function ContactsPage({ params }: Props) {
         </section>
       )}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
     </Container>
   );
 }

@@ -5,6 +5,7 @@ import type { CatalogSearchParams } from "@/features/product-filters/model/param
 import { routes } from "@/shared/config/site";
 import { fmt } from "@/shared/i18n/format";
 import { getI18n } from "@/shared/i18n/server";
+import { absoluteUrl, plainText, safeJsonLd } from "@/shared/lib/seo";
 import { CatalogListing } from "@/widgets/catalog/ui/CatalogListing";
 
 type Props = {
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: fmt(t.meta.category, { name: category.name }),
-    description: category.description ?? fmt(t.meta.categoryDescription, { name: category.name }),
+    description: plainText(category.description, 160) ?? fmt(t.meta.categoryDescription, { name: category.name }),
     alternates: { canonical: routes.category(category.slug) },
     openGraph: { images: category.image ? [category.image] : undefined },
   };
@@ -27,9 +28,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const category = await getCategory(slug);
+  const [category, { t }] = await Promise.all([getCategory(slug), getI18n()]);
 
   if (!category) notFound();
 
-  return <CatalogListing category={category} params={query} />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: category.name,
+    description: plainText(category.description, 160) ?? fmt(t.meta.categoryDescription, { name: category.name }),
+    url: absoluteUrl(routes.category(category.slug)),
+    ...(category.image ? { image: absoluteUrl(category.image) } : {}),
+  };
+
+  return (
+    <>
+      <CatalogListing category={category} params={query} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+    </>
+  );
 }

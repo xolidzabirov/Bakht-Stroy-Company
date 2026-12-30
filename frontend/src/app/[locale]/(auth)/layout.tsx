@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BellRing, Heart, PackageCheck, Phone } from "lucide-react";
 import { LocaleSwitcher } from "@/features/preferences/ui/LocaleSwitcher";
@@ -9,6 +10,10 @@ import { formatPhone } from "@/shared/lib/format";
 import { Logo } from "@/shared/ui";
 
 const icons = [PackageCheck, Heart, BellRing];
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Login, registration, password reset: no site header/footer, brand panel on the left (desktop).

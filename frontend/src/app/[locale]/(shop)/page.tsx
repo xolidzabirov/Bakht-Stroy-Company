@@ -4,8 +4,9 @@ import { getCategories } from "@/entities/category/api/getCategories";
 import { getNews } from "@/entities/news/api/getNews";
 import { getProducts } from "@/entities/product/api/getProducts";
 import { getSettings } from "@/entities/settings/api/getSettings";
-import { routes } from "@/shared/config/site";
+import { routes, site } from "@/shared/config/site";
 import { getI18n, setLocaleFrom } from "@/shared/i18n/server";
+import { absoluteUrl, safeJsonLd } from "@/shared/lib/seo";
 import { Advantages } from "@/widgets/advantages/ui/Advantages";
 import { CategoryGrid } from "@/widgets/category-grid/ui/CategoryGrid";
 import { CategoryStrip } from "@/widgets/category-grid/ui/CategoryStrip";
@@ -36,6 +37,70 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const sale = (discounted?.data ?? []).filter(
     (product) => product.discount_percent,
   );
+  const socials = Object.values(settings.socials ?? {}).filter((url): url is string => Boolean(url));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": absoluteUrl("/#website"),
+        name: settings.name || site.name,
+        url: absoluteUrl("/"),
+        description: t.meta.description,
+        inLanguage: ["ru", "tg", "en"],
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${absoluteUrl(routes.catalog)}?search={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "HardwareStore",
+        "@id": absoluteUrl("/#store"),
+        name: settings.name || site.name,
+        description: t.meta.description,
+        url: absoluteUrl("/"),
+        image: absoluteUrl("/icon.png"),
+        logo: absoluteUrl("/icon.png"),
+        priceRange: "$$",
+        currenciesAccepted: "TJS",
+        areaServed: [
+          { "@type": "City", name: "Душанбе" },
+          { "@type": "Country", name: "Таджикистан" },
+        ],
+        ...(settings.phones[0] ? { telephone: settings.phones[0] } : {}),
+        ...(settings.email ? { email: settings.email } : {}),
+        ...(settings.address
+          ? {
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: settings.address,
+                addressLocality: "Душанбе",
+                addressCountry: "TJ",
+              },
+            }
+          : {}),
+        ...(settings.map?.lat != null && settings.map?.lng != null
+          ? { geo: { "@type": "GeoCoordinates", latitude: settings.map.lat, longitude: settings.map.lng } }
+          : {}),
+        ...(socials.length > 0 ? { sameAs: socials } : {}),
+      },
+      ...(categories.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: t.nav.catalog,
+              itemListElement: categories.slice(0, 12).map((category, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: category.name,
+                url: absoluteUrl(routes.category(category.slug)),
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <>
@@ -73,6 +138,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         telegram={settings.socials?.telegram}
         telegramChat={settings.socials?.telegram_chat}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
     </>
   );
 }

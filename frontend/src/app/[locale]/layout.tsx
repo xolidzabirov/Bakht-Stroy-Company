@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
-import { env } from "@/shared/config/env";
+import { env, isIndexableSite } from "@/shared/config/env";
 import { site } from "@/shared/config/site";
 import { forBrowser } from "@/shared/i18n/browserDictionary";
 import { locales, THEME_COOKIE } from "@/shared/i18n/config";
@@ -30,17 +30,50 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   await setLocaleFrom(params);
   const { t, locale } = await getI18n();
+  const indexable = isIndexableSite();
 
   return {
     metadataBase: new URL(env.siteUrl),
     title: { default: t.meta.title, template: `%s — ${site.shortName}` },
     description: t.meta.description,
+    keywords: t.meta.keywords.split(",").map((word) => word.trim()),
+    applicationName: site.name,
+    category: "shopping",
+    formatDetection: { telephone: true, email: true, address: true },
+    icons: {
+      icon: [
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icon.png", sizes: "512x512", type: "image/png" }],
+    },
+    robots: indexable
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        }
+      : { index: false, follow: false },
     openGraph: {
       type: "website",
       locale: locale === "en" ? "en_US" : locale === "tg" ? "tg_TJ" : "ru_RU",
       siteName: site.name,
+      title: t.meta.title,
+      description: t.meta.description,
       // The brand card from app/opengraph-image.tsx; products and posts put their own photo instead.
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.title,
+      description: t.meta.description,
+      images: ["/opengraph-image"],
     },
   };
 }
