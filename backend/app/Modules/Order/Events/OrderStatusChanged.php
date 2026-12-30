@@ -18,5 +18,6 @@ final class OrderStatusChanged implements ShouldDispatchAfterCommit
         public readonly OrderStatus $from,
         public readonly OrderStatus $to,
         public readonly bool $byClient = false,
+        public readonly ?string $comment = null,
     ) {}
 }

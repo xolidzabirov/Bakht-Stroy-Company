@@ -14,6 +14,7 @@ use App\Shared\Exceptions\GoogleNotConfiguredException;
 use App\Shared\Exceptions\GoogleOAuthException;
 use App\Shared\Http\Controllers\Controller;
 use App\Shared\Support\GoogleOAuth;
+use App\Shared\Support\MailBrand;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -98,10 +99,24 @@ final class MailConnectionController extends Controller
     {
         $email = $this->connection->email() ?? throw new GmailSendFailedException;
 
+        $brand = MailBrand::context();
+        $defaultMailer = (string) config('mail.default');
+        $mailerLabel = $defaultMailer === 'gmail' ? 'Gmail API (HTTPS)' : strtoupper($defaultMailer);
+        $checkedAt = MailBrand::formatDateTime(now());
+
         try {
-            Mail::raw('Почта магазина работает: коды подтверждения и письма о заказах отправляются с этого адреса.', function ($message) use ($email): void {
-                $message->to($email)->subject('Проверка почты Bakht Stroy');
-            });
+            Mail::send(
+                ['html' => 'mail.test', 'text' => 'mail.test-text'],
+                [
+                    'brand' => $brand,
+                    'email' => $email,
+                    'mailerLabel' => $mailerLabel,
+                    'checkedAt' => $checkedAt,
+                ],
+                function ($message) use ($email, $brand): void {
+                    $message->to($email)->subject('Проверка почты — '.$brand['storeName']);
+                },
+            );
         } catch (TransportExceptionInterface $exception) {
             Log::error('Test email failed: '.$exception->getMessage());
 

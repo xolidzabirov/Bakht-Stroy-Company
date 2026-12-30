@@ -52,7 +52,7 @@ final class ChangeOrderStatus
 
         $order->refresh();
 
-        OrderStatusChanged::dispatch($order, $from, $to, $byClient);
+        OrderStatusChanged::dispatch($order, $from, $to, $byClient, $comment);
 
         return $order;
     }

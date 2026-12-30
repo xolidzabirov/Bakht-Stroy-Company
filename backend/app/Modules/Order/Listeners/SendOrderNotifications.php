@@ -38,6 +38,6 @@ final class SendOrderNotifications
             return;
         }
 
-        rescue(fn () => $event->order->user->notify(new OrderStatusChangedNotification($event->order, $event->to)));
+        rescue(fn () => $event->order->user->notify(new OrderStatusChangedNotification($event->order, $event->to, $event->comment)));
     }
 }
